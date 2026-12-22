@@ -4,9 +4,10 @@ function b = flexible_ind2sub(sz, ind)
 
 %------------- BEGIN CODE --------------
 
-b = cell(1, length(sz));
-if size(sz, 2) == 1
-    [b{:}] = ind2sub([1, sz], ind);
+b = cell(1, numel(sz));
+
+if isscalar(sz)
+    b{1} = ind;
 else
     [b{:}] = ind2sub(sz, ind);
 end

@@ -64,9 +64,9 @@ while(1)
     end
     
     s_id = dpf.descendant_matrix(s_id);
+    %[s_sub{:}]  = ind2sub(dpf.nX, s_id); 
+    s_sub = flexible_ind2sub(dpf.nX, s_id);
 
-    [s_sub{:}]  = ind2sub(dpf.nX, s_id); 
-    
     for i = 1 : dpf.n_states
         x_star_lores{i}(k+1) = dpf.states{i}(s_sub{i});        
     end

@@ -56,12 +56,14 @@ fprintf('Calculating terminal cost...\n')
 
 % Create X and U, their dimensiona are: nUU times nXX
 i = fastreprowvec(1:nXX, nUU);
-a = cell(1, n_states);
-[a{:}]  = ind2sub(nX, i);
+%a = cell(1, n_states);
+%[a{:}]  = ind2sub(nX, i);
+a = flexible_ind2sub(nX, i);
 
 i = fastrepcolvec((1:nUU)', nXX);
-b = cell(1, n_inputs);
-[b{:}]  = ind2sub(nU, i);
+%b = cell(1, n_inputs);
+%[b{:}]  = ind2sub(nU, i);
+b = flexible_ind2sub(nU, i);
 
 X = cell(1,  n_states);
 for i = 1 : n_states
@@ -119,17 +121,18 @@ for k = 1 : dpf.max_iter
     
     J_old = J;
           
-    [J_min, J_min_idx] = min(dpf.stage_cost_fn(X, U, k, dpf.T_ocp) + ...
-                             reshape(J_old(next_ind), nUU, nXX), [], 1);
-    
+    [J, J_min_idx] = min( ...
+        dpf.stage_cost_fn(X, U, k, dpf.T_ocp) + ...
+        gamma * reshape(J_old(next_ind), nUU, nXX), ...
+        [], 1);
+
     descendant_matrix = next_ind(fastsub2ind2([nUU nXX], J_min_idx, 1:nXX))';
     
-    [b{:}]  = ind2sub(nU, J_min_idx);
+    %[b{:}]  = ind2sub(nU, J_min_idx);
+    b = flexible_ind2sub(nU, J_min_idx);
     for i = 1 : n_inputs
         U_star_matrix{i} = b{i};    
     end
-
-    J = gamma*J_min;    
     
     delta_J(k) = norm(J-J_old);
     if  delta_J(k) < tol
@@ -150,6 +153,7 @@ else
 end
 
 % Store the results
+dpf.J                  = J;
 dpf.n_iter             = k;
 dpf.descendant_matrix  = descendant_matrix;
 dpf.U_star_matrix      = U_star_matrix;
