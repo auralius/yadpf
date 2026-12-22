@@ -7,19 +7,14 @@ function [snapped_val, idx] = snap(val, min_val, max_val, N)
 
 %------------- BEGIN CODE --------------
 
-if nargout > 1
-    idx = find(val < min_val | val > max_val);
+snapped_val = floor(((val - min_val) ./ (max_val - min_val)  .* (N-1))+1);
+
+% Before we apply the boudaries, we store the linear indices of elements
+% that are outside the boudaries. This information might be useful!
+if nargout >1
+    idx = [find(snapped_val > N); find(snapped_val < 1)];    
 end
 
-% Avoid division by zero for singleton grids
-span = max_val - min_val;
-span(span == 0) = 1;
-
-% Nearest grid point
-snapped_val = round( ...
-    (val - min_val) ./ span .* (N-1)) + 1;
-
-% Clamp indices to the valid range
 snapped_val = max(min(snapped_val, N), 1);
 
 end
