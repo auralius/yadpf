@@ -80,10 +80,11 @@ next_ind = flexible_sub2ind(nX, r{:});
 
 clear X r; % We are done with X and r
 
-% Find next states that are outside the boudaries, preset a very high cost!
-J_bounds = zeros(size(J));
+% Identify infeasible state-input combinations
+infeasible = false(nUU, nXX);
+
 for i = 1 : n_states
-    J_bounds(next_ind(ind2sub(size(next_ind), infeas{i}))) = LARGE_NUMBER;
+    infeasible(infeas{i}) = true;
 end
 
 clear infeas; % We are done with infeasible
@@ -109,9 +110,20 @@ for k = dpf.n_horizon-1 : -1 : 1
 
     J_old = J;
 
-    [J_min, J_min_idx] = min(dpf.stage_cost_fn(X, U, k, dpf.T_ocp) + ...
-                             J_old(next_ind) + J_bounds(next_ind), [], 1);
+    %[J_min, J_min_idx] = min(dpf.stage_cost_fn(X, U, k, dpf.T_ocp) + ...
+    %                         J_old(next_ind) + J_bounds(next_ind), [], 1);
+    
+    % Calculate the cost of every state-input combination
+    Q = dpf.stage_cost_fn(X, U, k, dpf.T_ocp) + ...
+        reshape(J_old(next_ind), nUU, nXX);
 
+    % Penalize only infeasible transitions
+    Q(infeasible) = Q(infeasible) + LARGE_NUMBER;
+
+    % Find the optimal input for each state
+    [J_min, J_min_idx] = min(Q, [], 1);
+
+    clear Q;
     descendant_matrix(k,:) = next_ind(fastsub2ind2([nUU nXX], ...
                                       J_min_idx, 1:nXX))';
 
@@ -125,7 +137,8 @@ end
 
 fprintf('\nComplete!\n')
 
-clear U X next_ind J_bounds % Avoid possible insufficient memory
+%clear U X next_ind J_bounds % Avoid possible insufficient memory
+clear U X next_ind infeasible
 
 % Store the results
 dpf.J = J;
