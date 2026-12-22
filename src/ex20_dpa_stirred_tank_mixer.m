@@ -16,8 +16,8 @@ close all
 clc
 
 % Setup the grids for the states and the inputs
-X1 = 0 : 0.001  : 1.5;  
-X2 = 0 : 0.001  : 1.5;  
+X1 = 0   : 0.001  : 1.5;  
+X2 = 0.1 : 0.001  : 1.5;  
 U1 = [0 0.03]; 
 U2 = [0 0.01]; 
 
