@@ -32,6 +32,18 @@ elseif nargin < 3
     tol = 1e-3;
 end
 
+assert(isscalar(gamma) && gamma >= 0 && gamma <= 1, ...
+    'gamma must be between 0 and 1.');
+
+assert(isscalar(tol) && isfinite(tol) && tol > 0, ...
+    'tol must be positive and finite.');
+
+assert(isscalar(dpf.max_iter) && ...
+    isfinite(dpf.max_iter) && ...
+    dpf.max_iter >= 1 && ...
+    dpf.max_iter == round(dpf.max_iter), ...
+    'max_iter must be a positive integer.');
+
 % Calculate number of the states, the inputs and the nodes
 n_states = numel(dpf.states);
 n_inputs = numel(dpf.inputs);
@@ -52,7 +64,7 @@ U_star_matrix(1:n_inputs) = deal({zeros(1,nXX, 'uint32')});
 
 fprintf('State    : %i nodes\n', nXX);
 fprintf('Input    : %i nodes\n', nUU);
-fprintf('Calculating terminal cost...\n')
+fprintf('Generating state-input combinations...\n')
 
 % Create X and U, their dimensiona are: nUU times nXX
 i = fastreprowvec(1:nXX, nUU);
@@ -79,7 +91,13 @@ end
 fprintf('Simulating the system one step ahead...\n');
 fprintf('Progress: ')
 
-n_iter = dpf.T_ocp / dpf.T_dyn; 
+%n_iter = dpf.T_ocp / dpf.T_dyn; 
+r = dpf.T_ocp / dpf.T_dyn;
+
+assert(abs(r - round(r)) < 1e-9 && r >= 1, ...
+    'T_ocp must be a positive integer multiple of T_dyn.');
+
+n_iter = round(r);
 
 ll = 0;
 X_next = X;
@@ -112,8 +130,9 @@ fprintf('Running value iteration algorithm...\n');
 fprintf('Iteration #');
 ll = 0;
 
-converged = 0;
+converged = false;
 J = zeros(1, nXX);
+delta_J = zeros(1, dpf.max_iter);
 
 for k = 1 : dpf.max_iter 
     fprintf(repmat('\b',1,ll));
@@ -134,8 +153,9 @@ for k = 1 : dpf.max_iter
         U_star_matrix{i} = b{i};    
     end
     
-    delta_J(k) = norm(J-J_old);
-    if  delta_J(k) < tol
+    delta_J(k) = norm(J-J_old, inf);
+    
+    if delta_J(k) < tol
         converged = 1;
         break;
     end
@@ -168,8 +188,12 @@ dpf.ub       = ub;
 dpf.nUU      = nUU;
 dpf.nXX      = nXX;
 
-dpf.delta_J  = delta_J;
+dpf.delta_J  = delta_J(1:k);
 dpf.method   = 'vi';
+
+dpf.converged = logical(converged);
+dpf.gamma     = gamma;
+dpf.tol       = tol;
 
 end
 %------------- END OF CODE --------------
