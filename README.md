@@ -6,7 +6,7 @@ Yet Another Dynamic Programming Function
 
 This is a generic implementation of dynamic programming algorithm and value iteration algorithm.
 
-This is sitll an ongoing work. Please check [here](https://www.mathcha.io/editor/X9JLdiqLS21T1NJNX4h6BGODQSxG7zwUpZG7LM) for a more detailed document.
+__This is sitll an ongoing work. Please check [here](https://auralius.github.io/yadpf/) for a more detailed documentations.__
 
 Also, please check our published paper [here](https://doi.org/10.1016/j.softx.2022.101001).
 
