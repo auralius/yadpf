@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Differential-drive robot | YADPF</title>
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="topbar"><div class="top-inner"><button id="nav-toggle" class="nav-toggle" aria-expanded="false" aria-controls="sidebar">☰ <span>Examples</span></button><a class="brand" href="../index.html">YADPF<span> / Documentation</span></a><a class="top-link" href="https://github.com/auralius/yadpf">GitHub ↗</a></div></header>
+<div class="layout">
+<aside id="sidebar" class="sidebar"><nav aria-label="Documentation"><a class="sidehome " href="../index.html">Overview</a>
+<a class="sidehome " href="../guide.html">Getting started &amp; theory</a>
+<h2>Backward dynamic programming</h2><ol class="side-list">
+<li><a href="../examples/ex01_dpa_mountain_car.html"><span>01</span> Mountain car</a></li>
+<li><a href="../examples/ex02_dpa_mass.html"><span>02</span> Mass–damper: minimum effort</a></li>
+<li><a href="../examples/ex03_dpa_min_ise_mass.html"><span>03</span> Mass–damper: minimum squared error</a></li>
+<li><a href="../examples/ex04_dpa_fishery.html"><span>04</span> Optimal fishery harvest</a></li>
+<li><a href="../examples/ex05_dpa_dubins_car.html"><span>05</span> Dubins car</a></li>
+<li><a href="../examples/ex06_dpa_terrain_shortest_path.html"><span>06</span> Terrain shortest path</a></li>
+<li><a href="../examples/ex07_dpa_two_oven_problem.html"><span>07</span> Two-oven problem</a></li>
+<li><a href="../examples/ex08_dpa_two_tank_problem.html"><span>08</span> Two-tank problem</a></li>
+<li><a href="../examples/ex09_dpa_piecewise_mass_spring.html"><span>09</span> Piecewise mass–spring chain</a></li>
+<li><a href="../examples/ex10_dpa_van_der_pol.html"><span>10</span> Controlled Van der Pol oscillator</a></li>
+<li><a href="../examples/ex11_dpa_f8_aircraft.html"><span>11</span> F-8 aircraft stabilization</a></li>
+<li><a href="../examples/ex12_dpa_two_input_single_tank.html"><span>12</span> Single tank with two inputs</a></li>
+<li><a href="../examples/ex13_dpa_two_input_mass.html"><span>13</span> Mass–damper with two inputs</a></li>
+<li><a class="active" aria-current="page" href="../examples/ex14_dpa_two_wheeled_robot.html"><span>14</span> Differential-drive robot</a></li>
+<li><a href="../examples/ex15_dpa_storage_strategy.html"><span>15</span> Optimal storage strategy</a></li>
+<li><a href="../examples/ex20_dpa_stirred_tank_mixer.html"><span>20</span> Stirred-tank mixer</a></li>
+<li><a href="../examples/ex22_dpa_vertical_ascend_rocket.html"><span>22</span> Vertical rocket ascent</a></li>
+</ol>
+<h2>Value iteration</h2><ol class="side-list">
+<li><a href="../examples/ex16_vi_shortest_path.html"><span>16</span> Terrain shortest path (VI)</a></li>
+<li><a href="../examples/ex17_vi_mountain_car.html"><span>17</span> Mountain car (VI)</a></li>
+<li><a href="../examples/ex18_vi_fishery.html"><span>18</span> Fishery regulation (VI)</a></li>
+<li><a href="../examples/ex19_vi_min_ise_mass.html"><span>19</span> Mass–damper: minimum squared error (VI)</a></li>
+<li><a href="../examples/ex21_vi_stirred_tank_mixer.html"><span>21</span> Stirred-tank mixer (VI)</a></li>
+</ol>
+<h2>Markov decision processes</h2><ol class="side-list">
+<li><a href="../examples/ex23_mdp_two_state.html"><span>23</span> Two-state stochastic shortest path</a></li>
+<li><a href="../examples/ex24_mdp_terrain_shortest_path.html"><span>24</span> Stochastic shortest path on terrain</a></li>
+</ol></nav></aside>
+<main id="content" class="content"><div class="breadcrumbs"><a href="../index.html">Examples</a> / <a href="../index.html#dp">Backward dynamic programming</a></div><p class="eyebrow">Example 14 · Finite horizon · deterministic</p><h1>Differential-drive robot</h1><p class="lead">Plan position and orientation of a two-wheeled mobile robot.</p><div class="actions"><a class="button" href="../source/ex14_dpa_two_wheeled_robot.m" download>Download MATLAB script</a><a class="text-link" href="#implementation">View code ↓</a></div><section id="model"><h2>1. Model</h2><p>For wheel separation <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mo>=</mo><mn>0.2</mn></mrow><annotation encoding="application/x-tex">L=0.2</annotation></semantics></math> and left/right velocities <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>v</mi><mi>L</mi></msub><mo>,</mo><msub><mi>v</mi><mi>R</mi></msub></mrow><annotation encoding="application/x-tex">v_L,v_R</annotation></semantics></math>, <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>v</mi><mo>=</mo><mfrac><mrow><msub><mi>v</mi><mi>L</mi></msub><mo>+</mo><msub><mi>v</mi><mi>R</mi></msub></mrow><mn>2</mn></mfrac><mo>,</mo><mspace width="2.0em"></mspace><mi>ω</mi><mo>=</mo><mfrac><mrow><msub><mi>v</mi><mi>R</mi></msub><mo>−</mo><msub><mi>v</mi><mi>L</mi></msub></mrow><mi>L</mi></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">v=\frac{v_L+v_R}{2},\qquad \omega=\frac{v_R-v_L}{L}.</annotation></semantics></math> The Euler updates are <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>x</mi><mo>+</mo></msup><mo>=</mo><mi>x</mi><mo>+</mo><mi>h</mi><mi>v</mi><mo>cos</mo><mi>θ</mi><mo>,</mo><mspace width="1.0em"></mspace><msup><mi>y</mi><mo>+</mo></msup><mo>=</mo><mi>y</mi><mo>+</mo><mi>h</mi><mi>v</mi><mo>sin</mo><mi>θ</mi><mo>,</mo><mspace width="1.0em"></mspace><msup><mi>θ</mi><mo>+</mo></msup><mo>=</mo><mi>θ</mi><mo>+</mo><mi>h</mi><mi>ω</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">x^+=x+hv\cos\theta,\quad y^+=y+hv\sin\theta,\quad \theta^+=\theta+h\omega.</annotation></semantics></math></p></section><section id="objective"><h2>2. Objective</h2><h3>Stage cost</h3><p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>ℓ</mo><mo>=</mo><mn>10</mn><msub><mi>T</mi><mrow><mi mathvariant="normal">o</mi><mi mathvariant="normal">c</mi><mi mathvariant="normal">p</mi></mrow></msub><mrow><mo stretchy="true" form="prefix">(</mo><msubsup><mi>v</mi><mi>L</mi><mn>2</mn></msubsup><mo>+</mo><msubsup><mi>v</mi><mi>R</mi><mn>2</mn></msubsup><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">\ell=10T_{\mathrm{ocp}}(v_L^2+v_R^2).</annotation></semantics></math></p><h3>Terminal cost</h3><p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ϕ</mi><mo>=</mo><mn>100</mn><mrow><mo stretchy="true" form="prefix">[</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><mo>+</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>y</mi><mo>+</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><mo>+</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>θ</mi><mo>+</mo><mi>π</mi><mi>/</mi><mn>2</mn><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><mo stretchy="true" form="postfix">]</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">\phi=100[(x-1)^2+(y+1)^2+(\theta+\pi/2)^2].</annotation></semantics></math></p></section><section id="parameters"><h2>3. Discretization and setup</h2><div class="table-scroll"><table class="params"><tbody><tr><th scope="row">State grids</th><td><code>x=0:0.01:1</code>; <code>y=-1:0.01:0</code>; <code>theta=-pi/2:0.001:0</code></td></tr><tr><th scope="row">Input grids</th><td>Each wheel: <code>[-1 -0.5 0 0.5 1]</code></td></tr><tr><th scope="row">Initial state</th><td>(0, 0, 0)</td></tr><tr><th scope="row">Reference / goal</th><td>(1, −1, −π/2)</td></tr><tr><th scope="row">Control interval</th><td>0.2 s</td></tr><tr><th scope="row">Dynamic step</th><td>0.01 s</td></tr><tr><th scope="row">Horizon / iterations</th><td>Nominal √2 s; actual grid 0–1.4 s (7 decisions)</td></tr></tbody></table></div></section><section id="implementation"><h2>4. MATLAB implementation</h2><p>From the MATLAB directory containing the YADPF functions, example scripts and required data, run:</p><pre><code>ex14_dpa_two_wheeled_robot</code></pre><p>The script sets up the <code>dpf</code> structure, calls <code>yadpf_solve(dpf)</code>, and then uses <code>yadpf_trace</code> and <code>yadpf_plot</code>. The terminal target is expressed by the terminal-cost callback.</p><details class="source-details"><summary>Full source: ex14_dpa_two_wheeled_robot.m</summary><pre class="source-code"><code>% Auralius Manurung
+% ME - Universitas Pertamina
+% 2021
+%
+% Simple two-wheeled differential drive robot
+%
+% http://www.cs.columbia.edu/~allen/F17/NOTES/icckinematics.pdf
+% 
+% Dudek, G. &amp; Jenkin, M. R. M. (2000), Computational principles of mobile 
+% robotics. , Cambridge University Press .
+%
+% =========================================================================
+% CAUTION:
+% This simulation requires at least 32 GB of RAM !
+% =========================================================================
+
+clear
+close all
+clc
+
+% Setup the states and the inputs
+X     =  0  : 0.01  : 1;
+Y     = -1  : 0.01  : 0;
+THETA = -pi/2 : 0.001  : 0; % Use this if your system has 64 GB of RAM 
+%THETA = -pi/2 : 0.01  : 0; 
+VL    = [-1 -0.5 0 0.5 1];   % Left-wheel speed
+VR    = [-1 -0.5 0 0.5 1];   % Right-wheel speed
+
+% Setup the horizon
+T_ocp = 0.2;            % Temporal discretization step
+Tf = sqrt(2);           % Completion time
+t = 0 : T_ocp : Tf;
+n_horizon = length(t);
+
+% Initiate and run the solver
+dpf.states = {X Y THETA};
+dpf.inputs = {VL VR};
+dpf.T_ocp = T_ocp;
+dpf.T_dyn = 0.01;
+dpf.n_horizon = length(t);
+dpf.state_update_fn = @state_update_fn;
+dpf.stage_cost_fn = @stage_cost_fn;
+dpf.terminal_cost_fn = @terminal_cost_fn;
+
+% Initiate and run the solver, do forward tracing and plot the results
+dpf = yadpf_solve(dpf);
+dpf = yadpf_trace(dpf, [0 0 0]);
+yadpf_plot(dpf, &#x27;-&#x27;);
+
+% Additional plotting
+visualize(dpf)
+
+%% ========================================================================
+function X = state_update_fn(X, U, dt)
+L = 0.2;            % Distace between the two wheels
+omega = (U{2}-U{1})/L;
+v = (U{1}+U{2})/2;
+
+X{1} = dt*v.*cos(X{3})+X{1};
+X{2} = dt*v.*sin(X{3})+X{2};
+
+X{3} = dt*omega+X{3};
+end
+
+%% ========================================================================
+function J = stage_cost_fn(X, U,  k, dt)
+r = 10;             % Weighting factors
+J = r*dt*(U{1}.^2 + U{2}.^2 );
+end
+
+%% ========================================================================
+function J = terminal_cost_fn(X)
+r = 100;            % Weighting factors
+xf = [1 -1 -pi/2];  % Final states
+
+J = r*(X{1}-xf(1)).^2 + r*(X{2}-xf(2)).^2 + r*(X{3}-xf(3)).^2;
+end
+
+%% ========================================================================
+function visualize(dpf)
+hfig = figure;
+hold on;
+
+plot(dpf.x_star{1}, dpf.x_star{2}, &#x27;-&#x27;, &#x27;LineWidth&#x27;, 2);
+xlabel(&#x27;x&#x27;)
+ylabel(&#x27;y&#x27;)
+axis equal
+
+% This is the car, a simple rectangle
+d = 0.02;
+rx = [-2*d -2*d 2*d 2*d -2*d];
+ry = [-d d d -d -d];
+hcar = plot(rx, ry, &#x27;r&#x27;, &#x27;LineWidth&#x27;,2);
+xlim([min(dpf.x_star{1})-2*d max(dpf.x_star{1})+2*d])
+ylim([min(dpf.x_star{2})-2*d max(dpf.x_star{2})+2*d])
+
+for k = 1:length(dpf.x_star{1})
+    theta = dpf.x_star{3}(k);
+    px = [cos(theta) -sin(theta)] * [rx;ry];
+    py = [sin(theta)  cos(theta)]* [rx;ry];
+    set(hcar, &#x27;XData&#x27;, px + dpf.x_star{1}(k));
+    set(hcar, &#x27;YData&#x27;, py + dpf.x_star{2}(k));    
+    drawnow;
+    write2gif(hfig, k, &#x27;wheeled_robot.gif&#x27;, 0.3);
+end
+end</code></pre><a href="../source/ex14_dpa_two_wheeled_robot.m" download>Save .m file</a></details></section><section id="results"><h2>5. Results and discussion</h2><figure class="animation"><a href="../assets/figures/wheeled_robot.gif"><img loading="lazy" alt="Differential-drive robot motion and orientation." src="../assets/figures/wheeled_robot.gif"></a><figcaption>Differential-drive robot motion and orientation. <a href="../assets/figures/wheeled_robot.gif" download>Download animation (GIF)</a>.</figcaption></figure><figure><a href="../assets/figures/wheeled_robot.png"><img loading="lazy" alt="MATLAB result — Differential-drive robot." src="../assets/figures/wheeled_robot.png"></a><figcaption>MATLAB result — Differential-drive robot.</figcaption></figure><p>The controls allow translation, rotation, and combinations of the two. The actual horizon is slightly shorter than √2 s and the heading grid does not end at exactly zero. The terminal pose is soft. The fine heading grid requires substantial RAM; a coarser heading grid reduces the memory requirement.</p></section><section class="related"><h2>Related examples</h2><ul><li><a href="ex05_dpa_dubins_car.html">Example 05: Dubins car</a></li></ul></section><nav class="pager" aria-label="Example navigation"><a href="ex13_dpa_two_input_mass.html"><small>← Previous example</small>Mass–damper with two inputs</a><a href="ex15_dpa_storage_strategy.html"><small>Next example →</small>Optimal storage strategy</a></nav><footer>YADPF — Yet Another Dynamic Programming Function<br>Documentation for the MATLAB examples · Auralius Manurung</footer></main>
+<aside class="toc"><nav aria-label="On this page"><h2>On this page</h2><a href="#model">Model</a><a href="#objective">Objective</a><a href="#parameters">Setup</a><a href="#implementation">MATLAB implementation</a><a href="#results">Results and discussion</a></nav></aside>
+</div></body></html>

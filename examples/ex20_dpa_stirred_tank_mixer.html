@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Stirred-tank mixer | YADPF</title>
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="topbar"><div class="top-inner"><button id="nav-toggle" class="nav-toggle" aria-expanded="false" aria-controls="sidebar">☰ <span>Examples</span></button><a class="brand" href="../index.html">YADPF<span> / Documentation</span></a><a class="top-link" href="https://github.com/auralius/yadpf">GitHub ↗</a></div></header>
+<div class="layout">
+<aside id="sidebar" class="sidebar"><nav aria-label="Documentation"><a class="sidehome " href="../index.html">Overview</a>
+<a class="sidehome " href="../guide.html">Getting started &amp; theory</a>
+<h2>Backward dynamic programming</h2><ol class="side-list">
+<li><a href="../examples/ex01_dpa_mountain_car.html"><span>01</span> Mountain car</a></li>
+<li><a href="../examples/ex02_dpa_mass.html"><span>02</span> Mass–damper: minimum effort</a></li>
+<li><a href="../examples/ex03_dpa_min_ise_mass.html"><span>03</span> Mass–damper: minimum squared error</a></li>
+<li><a href="../examples/ex04_dpa_fishery.html"><span>04</span> Optimal fishery harvest</a></li>
+<li><a href="../examples/ex05_dpa_dubins_car.html"><span>05</span> Dubins car</a></li>
+<li><a href="../examples/ex06_dpa_terrain_shortest_path.html"><span>06</span> Terrain shortest path</a></li>
+<li><a href="../examples/ex07_dpa_two_oven_problem.html"><span>07</span> Two-oven problem</a></li>
+<li><a href="../examples/ex08_dpa_two_tank_problem.html"><span>08</span> Two-tank problem</a></li>
+<li><a href="../examples/ex09_dpa_piecewise_mass_spring.html"><span>09</span> Piecewise mass–spring chain</a></li>
+<li><a href="../examples/ex10_dpa_van_der_pol.html"><span>10</span> Controlled Van der Pol oscillator</a></li>
+<li><a href="../examples/ex11_dpa_f8_aircraft.html"><span>11</span> F-8 aircraft stabilization</a></li>
+<li><a href="../examples/ex12_dpa_two_input_single_tank.html"><span>12</span> Single tank with two inputs</a></li>
+<li><a href="../examples/ex13_dpa_two_input_mass.html"><span>13</span> Mass–damper with two inputs</a></li>
+<li><a href="../examples/ex14_dpa_two_wheeled_robot.html"><span>14</span> Differential-drive robot</a></li>
+<li><a href="../examples/ex15_dpa_storage_strategy.html"><span>15</span> Optimal storage strategy</a></li>
+<li><a class="active" aria-current="page" href="../examples/ex20_dpa_stirred_tank_mixer.html"><span>20</span> Stirred-tank mixer</a></li>
+<li><a href="../examples/ex22_dpa_vertical_ascend_rocket.html"><span>22</span> Vertical rocket ascent</a></li>
+</ol>
+<h2>Value iteration</h2><ol class="side-list">
+<li><a href="../examples/ex16_vi_shortest_path.html"><span>16</span> Terrain shortest path (VI)</a></li>
+<li><a href="../examples/ex17_vi_mountain_car.html"><span>17</span> Mountain car (VI)</a></li>
+<li><a href="../examples/ex18_vi_fishery.html"><span>18</span> Fishery regulation (VI)</a></li>
+<li><a href="../examples/ex19_vi_min_ise_mass.html"><span>19</span> Mass–damper: minimum squared error (VI)</a></li>
+<li><a href="../examples/ex21_vi_stirred_tank_mixer.html"><span>21</span> Stirred-tank mixer (VI)</a></li>
+</ol>
+<h2>Markov decision processes</h2><ol class="side-list">
+<li><a href="../examples/ex23_mdp_two_state.html"><span>23</span> Two-state stochastic shortest path</a></li>
+<li><a href="../examples/ex24_mdp_terrain_shortest_path.html"><span>24</span> Stochastic shortest path on terrain</a></li>
+</ol></nav></aside>
+<main id="content" class="content"><div class="breadcrumbs"><a href="../index.html">Examples</a> / <a href="../index.html#dp">Backward dynamic programming</a></div><p class="eyebrow">Example 20 · Finite horizon · deterministic</p><h1>Stirred-tank mixer</h1><p class="lead">Regulate concentration and liquid level with two discrete inlet flows.</p><div class="actions"><a class="button" href="../source/ex20_dpa_stirred_tank_mixer.m" download>Download MATLAB script</a><a class="text-link" href="#implementation">View code ↓</a></div><section id="model"><h2>1. Model</h2><p>Let <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mn>1</mn></msub><annotation encoding="application/x-tex">x_1</annotation></semantics></math> denote concentration and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mn>2</mn></msub><annotation encoding="application/x-tex">x_2</annotation></semantics></math> denote liquid level in the normalized stirred-tank model. The two inputs are inlet flow rates. The dynamics are <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover><mi>x</mi><mo accent="true">̇</mo></mover><mn>1</mn></msub><mo>=</mo><mfrac><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><msub><mi>x</mi><mn>1</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow><msub><mi>u</mi><mn>1</mn></msub><mo>+</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>2</mn><mo>−</mo><msub><mi>x</mi><mn>1</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow><msub><mi>u</mi><mn>2</mn></msub></mrow><msub><mi>x</mi><mn>2</mn></msub></mfrac><mo>,</mo></mrow><annotation encoding="application/x-tex">\dot{x}_1=\frac{(1-x_1)u_1+(2-x_1)u_2}{x_2},</annotation></semantics></math> <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover><mi>x</mi><mo accent="true">̇</mo></mover><mn>2</mn></msub><mo>=</mo><mi>−</mi><mn>0.02</mn><msqrt><msub><mi>x</mi><mn>2</mn></msub></msqrt><mo>+</mo><msub><mi>u</mi><mn>1</mn></msub><mo>+</mo><msub><mi>u</mi><mn>2</mn></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">\dot{x}_2=-0.02\sqrt{x_2}+u_1+u_2.</annotation></semantics></math> Each component is advanced by explicit Euler with step <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi><mo>=</mo><msub><mi>T</mi><mrow><mi mathvariant="normal">d</mi><mi mathvariant="normal">y</mi><mi mathvariant="normal">n</mi></mrow></msub></mrow><annotation encoding="application/x-tex">h=T_{\mathrm{dyn}}</annotation></semantics></math>. The concentration equation requires <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mn>2</mn></msub><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">x_2&gt;0</annotation></semantics></math>.</p></section><section id="objective"><h2>2. Objective</h2><h3>Stage cost</h3><p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>ℓ</mo><mo>=</mo><msub><mi>T</mi><mrow><mi mathvariant="normal">o</mi><mi mathvariant="normal">c</mi><mi mathvariant="normal">p</mi></mrow></msub><mrow><mo stretchy="true" form="prefix">[</mo><mn>0.25</mn><msup><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>x</mi><mn>1</mn></msub><mo>−</mo><mn>1.25</mn><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><mo>+</mo><mn>0.25</mn><msup><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>x</mi><mn>2</mn></msub><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><mo>+</mo><msubsup><mi>u</mi><mn>1</mn><mn>2</mn></msubsup><mo>+</mo><msubsup><mi>u</mi><mn>2</mn><mn>2</mn></msubsup><mo stretchy="true" form="postfix">]</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">\ell=T_{\mathrm{ocp}}\left[0.25(x_1-1.25)^2+0.25(x_2-1)^2+u_1^2+u_2^2\right].</annotation></semantics></math></p><h3>Terminal cost</h3><p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ϕ</mi><mo>=</mo><mn>10</mn><mrow><mo stretchy="true" form="prefix">[</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>x</mi><mn>1</mn></msub><mo>−</mo><mn>1.25</mn><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><mo>+</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>x</mi><mn>2</mn></msub><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><mo stretchy="true" form="postfix">]</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">\phi=10[(x_1-1.25)^2+(x_2-1)^2].</annotation></semantics></math></p></section><section id="parameters"><h2>3. Discretization and setup</h2><div class="table-scroll"><table class="params"><tbody><tr><th scope="row">State grids</th><td><code>X1=0:0.001:1.5</code>; <code>X2=0.1:0.001:1.5</code></td></tr><tr><th scope="row">Input grids</th><td><code>u1=[0 0.03]</code>; <code>u2=[0 0.01]</code></td></tr><tr><th scope="row">Initial state</th><td>(0.8, 0.7)</td></tr><tr><th scope="row">Reference / goal</th><td>(1.25, 1.0)</td></tr><tr><th scope="row">Control interval</th><td>1</td></tr><tr><th scope="row">Dynamic step</th><td>0.01</td></tr><tr><th scope="row">Horizon / iterations</th><td>50 time units; 50 decisions</td></tr></tbody></table></div></section><section id="implementation"><h2>4. MATLAB implementation</h2><p>From the MATLAB directory containing the YADPF functions, example scripts and required data, run:</p><pre><code>ex20_dpa_stirred_tank_mixer</code></pre><p>The script sets up the <code>dpf</code> structure, calls <code>yadpf_solve(dpf)</code>, and then uses <code>yadpf_trace</code> and <code>yadpf_plot</code>. The terminal target is expressed by the terminal-cost callback.</p><details class="source-details"><summary>Full source: ex20_dpa_stirred_tank_mixer.m</summary><pre class="source-code"><code>% Auralius Manurung (manurung.auralius@gmail.com)
+% ME - Universitas Pertamina
+%
+% January 2022
+%
+% Teo, K. L., Lee, H. W. J., &amp; Rehbock, V. (1998). Control parametrization 
+% enhancing technique for time optimal control and optimal three-valued 
+% control problems. Dynamics of Continuous, Discrete and Impulsive Systems 
+% Series B: Application and Algorithm, 4(4), 617–631.
+%
+% See page 18 Section 5.3
+%
+
+clear
+close all
+clc
+
+% Setup the grids for the states and the inputs
+X1 = 0   : 0.001  : 1.5;  
+X2 = 0.1 : 0.001  : 1.5;  
+U1 = [0 0.03]; 
+U2 = [0 0.01]; 
+
+% Setup the horizon
+T_ocp = 1.0;  
+Tf = 50;      
+t = 0 : T_ocp : Tf;
+n_horizon = length(t);
+
+% Initiate the solver
+dpf.states              = {X1 X2};
+dpf.inputs              = {U1 U2};
+dpf.T_ocp               = T_ocp;
+dpf.T_dyn               = 0.01;
+dpf.n_horizon           = length(t);
+dpf.state_update_fn     = @state_update_fn;
+dpf.stage_cost_fn       = @stage_cost_fn;
+dpf.terminal_cost_fn    = @terminal_cost_fn;
+
+% Initiate and run the solver, do forward tracing and plot the results
+dpf = yadpf_solve(dpf);
+dpf = yadpf_trace(dpf, [0.8 0.7]);
+yadpf_plot(dpf, &#x27;-&#x27;);
+%%
+function X = state_update_fn(X, U, dt)
+X{1} = dt*((1 - X{1}).*U{1} + (2-X{1}).*U{2}) ./ X{2} + X{1};
+X{2} = dt*(-0.02*sqrt(X{2}) + U{1} + U{2}) + X{2};
+end
+
+%%
+function J = stage_cost_fn(X, U, ~, dt)
+% Tuning parameters q and r
+q1  = 0.25; 
+q2  = 0.25; 
+r1  = 1;   
+r2  = 1;   
+
+xf = [1.25 1];
+
+J = dt.*(q1*(X{1}-xf(1)).^2 + q2*(X{2}-xf(2)).^2 ...
+    + r1*U{1}.^2 + r2*U{2}.^2 );
+end
+
+%%
+function J = terminal_cost_fn(X)
+xf = [1.25 1];
+J = 10*( (X{1}-xf(1)).^2 + (X{2}-xf(2)).^2 );
+end</code></pre><a href="../source/ex20_dpa_stirred_tank_mixer.m" download>Save .m file</a></details></section><section id="results"><h2>5. Results and discussion</h2><figure><a href="../assets/figures/stirred_tank_mixer.png"><img loading="lazy" alt="Concentration, liquid level and the two inlet-flow commands." src="../assets/figures/stirred_tank_mixer.png"></a><figcaption>Concentration, liquid level and the two inlet-flow commands.</figcaption></figure><h3 id="a-physically-admissible-state-grid">A physically admissible state grid</h3>
+<p>The liquid-level grid has a lower bound of <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mn>2</mn></msub><mo>=</mo><mn>0.1</mn></mrow><annotation encoding="application/x-tex">x_2=0.1</annotation></semantics></math>. An empty tank has no defined concentration, and the model contains division by <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mn>2</mn></msub><annotation encoding="application/x-tex">x_2</annotation></semantics></math>. Including <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mn>2</mn></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">x_2=0</annotation></semantics></math> would therefore create undefined state updates during the grid-wide evaluation of every state and action, even if the initial state itself were positive.</p>
+<p>The state grids are</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode matlab"><code class="sourceCode matlab"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="va">X1</span> <span class="op">=</span> <span class="fl">0</span>   <span class="op">:</span> <span class="fl">0.001</span> <span class="op">:</span> <span class="fl">1.5</span><span class="op">;</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="va">X2</span> <span class="op">=</span> <span class="fl">0.1</span> <span class="op">:</span> <span class="fl">0.001</span> <span class="op">:</span> <span class="fl">1.5</span><span class="op">;</span></span></code></pre></div>
+<p>With nonnegative inflows, the most demanding draining condition is <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>u</mi><mn>1</mn></msub><mo>=</mo><msub><mi>u</mi><mn>2</mn></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">u_1=u_2=0</annotation></semantics></math>. For the minimum initial level <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.1</mn><annotation encoding="application/x-tex">0.1</annotation></semantics></math>, explicit Euler gives <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>x</mi><mn>2</mn><mo>+</mo></msubsup><mo>=</mo><msub><mi>x</mi><mn>2</mn></msub><mo>−</mo><mn>0.0002</mn><msqrt><msub><mi>x</mi><mn>2</mn></msub></msqrt></mrow><annotation encoding="application/x-tex">x_2^+=x_2-0.0002\sqrt{x_2}</annotation></semantics></math> at each integration step. Over the 100 substeps in one decision interval, the zero-inflow trajectory remains above <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.0936</mn><annotation encoding="application/x-tex">0.0936</annotation></semantics></math> (the conservative bound is <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.1</mn><mo>−</mo><mn>100</mn><mo>×</mo><mn>0.0002</mn><msqrt><mn>0.1</mn></msqrt></mrow><annotation encoding="application/x-tex">0.1-100\times0.0002\sqrt{0.1}</annotation></semantics></math>). The update map is increasing over this positive range, so an initially higher level or additional inflow cannot produce a lower level during that interval.</p>
+<p>Thus the dynamics remain well-defined during the transition calculation. The backward DP solver applies a boundary penalty to transitions flagged outside the allowed grid at the decision endpoint. This is a finite penalty, not a rigorous path constraint at every integration substep; the simulated trajectory should still be checked. No artificial denominator such as <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mn>2</mn></msub><mo>+</mo><mi>ε</mi></mrow><annotation encoding="application/x-tex">x_2+\varepsilon</annotation></semantics></math> and no change to the YADPF core are needed for this configuration.</p>
+<h3 id="initial-filling-and-concentration-adjustment">Initial filling and concentration adjustment</h3>
+<p>The plot shows that both inlets operate at their maximum values at the beginning: <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>u</mi><mn>1</mn></msub><mo>=</mo><mn>0.03</mn></mrow><annotation encoding="application/x-tex">u_1=0.03</annotation></semantics></math> and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>u</mi><mn>2</mn></msub><mo>=</mo><mn>0.01</mn></mrow><annotation encoding="application/x-tex">u_2=0.01</annotation></semantics></math>. The total inflow is then <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.04</mn><annotation encoding="application/x-tex">0.04</annotation></semantics></math>, while the initial outflow is approximately</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.02</mn><msqrt><mn>0.7</mn></msqrt><mo>≈</mo><mn>0.0167</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">0.02\sqrt{0.7}\approx0.0167.</annotation></semantics></math></p>
+<p>Consequently, the initial liquid level rises. The incoming mixture’s concentration is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mrow><mn>1</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>0.03</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mn>2</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>0.01</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><mrow><mn>0.03</mn><mo>+</mo><mn>0.01</mn></mrow></mfrac><mo>=</mo><mn>1.25</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">\frac{1(0.03)+2(0.01)}{0.03+0.01}=1.25.</annotation></semantics></math></p>
+<p>At these constant flow rates, the concentration equation tends toward 1.25, so the initial concentration of 0.8 increases. Although this combination is appropriate for filling the tank and moving the concentration toward its reference, leaving both inlets continuously on would eventually raise the level above the desired value of 1.</p>
+<h3 id="liquid-level-regulation-using-switching-inputs">Liquid-level regulation using switching inputs</h3>
+<p>At approximately <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>=</mo><mn>13</mn></mrow><annotation encoding="application/x-tex">t=13</annotation></semantics></math>, the liquid level has approached 1. The plot subsequently shows <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>u</mi><mn>2</mn></msub><annotation encoding="application/x-tex">u_2</annotation></semantics></math> remaining at 0.01 while <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>u</mi><mn>1</mn></msub><annotation encoding="application/x-tex">u_1</annotation></semantics></math> switches between its two permitted values, 0 and 0.03. At <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mn>2</mn></msub><mo>≈</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">x_2\approx1</annotation></semantics></math>, the outflow is approximately <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.02</mn><annotation encoding="application/x-tex">0.02</annotation></semantics></math>. The two available liquid-level derivatives with <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>u</mi><mn>2</mn></msub><mo>=</mo><mn>0.01</mn></mrow><annotation encoding="application/x-tex">u_2=0.01</annotation></semantics></math> are therefore</p>
+<div class="table-scroll"><table>
+<thead>
+<tr class="header">
+<th>Input combination</th>
+<th style="text-align: right;">Approximate <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mover><mi>x</mi><mo accent="true">̇</mo></mover><mn>2</mn></msub><annotation encoding="application/x-tex">\dot{x}_2</annotation></semantics></math> at <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mn>2</mn></msub><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">x_2=1</annotation></semantics></math></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>u</mi><mn>1</mn></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">u_1=0</annotation></semantics></math>, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>u</mi><mn>2</mn></msub><mo>=</mo><mn>0.01</mn></mrow><annotation encoding="application/x-tex">u_2=0.01</annotation></semantics></math></td>
+<td style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>0.01</mn></mrow><annotation encoding="application/x-tex">-0.01</annotation></semantics></math></td>
+</tr>
+<tr class="even">
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>u</mi><mn>1</mn></msub><mo>=</mo><mn>0.03</mn></mrow><annotation encoding="application/x-tex">u_1=0.03</annotation></semantics></math>, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>u</mi><mn>2</mn></msub><mo>=</mo><mn>0.01</mn></mrow><annotation encoding="application/x-tex">u_2=0.01</annotation></semantics></math></td>
+<td style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>+</mi><mn>0.02</mn></mrow><annotation encoding="application/x-tex">+0.02</annotation></semantics></math></td>
+</tr>
+</tbody>
+</table></div>
+<p>Neither command exactly balances the outflow. To hold the level approximately constant, DP alternates between rising and falling trajectories. If <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>D</mi><annotation encoding="application/x-tex">D</annotation></semantics></math> is the fraction of time that <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>u</mi><mn>1</mn></msub><annotation encoding="application/x-tex">u_1</annotation></semantics></math> is on, the average balance near <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mn>2</mn></msub><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">x_2=1</annotation></semantics></math> is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.03</mn><mi>D</mi><mo>+</mo><mn>0.01</mn><mo>≈</mo><mn>0.02</mn><mo>,</mo></mrow><annotation encoding="application/x-tex">0.03D+0.01\approx0.02,</annotation></semantics></math></p>
+<p>which gives</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi><mo>≈</mo><mfrac><mn>1</mn><mn>3</mn></mfrac><mo>=</mo><mn>33.3</mn><mi>%</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">D\approx\frac{1}{3}=33.3\%.</annotation></semantics></math></p>
+<p>This explains both the pulse-like first input and the small liquid-level ripple around 1. The duty-cycle calculation is an analytical interpretation of the observed switching, not an additional constraint imposed on the solver. The switching sequence is selected by DP on the four joint actions; it is not a separately designed PWM controller. The decision interval of 1 also limits how often either input can change.</p>
+<h3 id="why-the-concentration-keeps-increasing">Why the concentration keeps increasing</h3>
+<p>The second inlet carries concentration 2, while the first carries concentration 1. With <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>u</mi><mn>2</mn></msub><mo>=</mo><mn>0.01</mn></mrow><annotation encoding="application/x-tex">u_2=0.01</annotation></semantics></math> and a local average <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>u</mi><mn>1</mn></msub><mo>≈</mo><mn>0.01</mn></mrow><annotation encoding="application/x-tex">u_1\approx0.01</annotation></semantics></math>, the effective incoming concentration is approximately</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mrow><mn>1</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>0.01</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mn>2</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>0.01</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><mrow><mn>0.01</mn><mo>+</mo><mn>0.01</mn></mrow></mfrac><mo>=</mo><mn>1.5</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">\frac{1(0.01)+2(0.01)}{0.01+0.01}=1.5.</annotation></semantics></math></p>
+<p>This is greater than the desired concentration of 1.25. Hence, during the level-regulation phase, the concentration can continue rising even though the liquid level is already close to its reference. In the finite-horizon result, it approaches 1.25 near the end of the 50-unit horizon.</p>
+<p>It is useful to distinguish the observed finite-horizon trajectory from a true steady state at the reference. Setting both derivatives to zero at <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>x</mi><mn>1</mn></msub><mo>,</mo><msub><mi>x</mi><mn>2</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1.25</mn><mo>,</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">(x_1,x_2)=(1.25,1)</annotation></semantics></math> yields</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>0.25</mn><msub><mover><mi>u</mi><mo accent="true">‾</mo></mover><mn>1</mn></msub><mo>+</mo><mn>0.75</mn><msub><mover><mi>u</mi><mo accent="true">‾</mo></mover><mn>2</mn></msub><mo>=</mo><mn>0</mn><mo>,</mo></mrow><annotation encoding="application/x-tex">-0.25\bar{u}_1+0.75\bar{u}_2=0,</annotation></semantics></math> <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover><mi>u</mi><mo accent="true">‾</mo></mover><mn>1</mn></msub><mo>+</mo><msub><mover><mi>u</mi><mo accent="true">‾</mo></mover><mn>2</mn></msub><mo>=</mo><mn>0.02</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">\bar{u}_1+\bar{u}_2=0.02.</annotation></semantics></math></p>
+<p>Solving these conditions gives</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover><mi>u</mi><mo accent="true">‾</mo></mover><mn>1</mn></msub><mo>=</mo><mn>0.015</mn><mo>,</mo><mspace width="2.0em"></mspace><msub><mover><mi>u</mi><mo accent="true">‾</mo></mover><mn>2</mn></msub><mo>=</mo><mn>0.005</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">\bar{u}_1=0.015,\qquad\bar{u}_2=0.005.</annotation></semantics></math></p>
+<p>These are continuous equilibrium flow rates, or approximate average rates to realize through switching. Neither is a permitted instantaneous command in the example. With the present two-valued actuators, an exact stationary equilibrium at the reference cannot be held by a single constant action. An average-flow interpretation is useful, but finite decision intervals, changing states, and the nonlinear dynamics can still cause ripple; the average equations alone are not proof of a periodic solution.</p>
+<h3 id="interpretation-of-the-optimization-result">Interpretation of the optimization result</h3>
+<p>The running cost penalizes concentration and level tracking error with weights 0.25 and each squared inlet flow with weight 1. The terminal penalty, with weight 10, encourages the two states to be close to the reference at the end. The plotted trajectory illustrates a sensible balance: rapid initial filling, progressive concentration adjustment, and level regulation using admissible discrete inputs.</p>
+<p>The reference is a soft target, rather than an exact terminal equality. The plot is consistent with the desired terminal state and the input bounds, but does not establish a zero terminal error, a globally optimal continuous solution, or infinite-horizon stabilization. The solver minimizes the cost on its discretized finite-horizon model, while the tracer re-simulates the selected input sequence. State-grid spacing, input choices, and the control interval all influence the physical trajectory.</p>
+<p>For further investigation, compare the two-valued inputs with grids containing 0.015 and 0.005, respectively, or reduce the control interval to see how the switching and level ripple change. Example 21 uses the same physical model with value iteration and provides a natural comparison with stationary feedback.</p></section><section class="related"><h2>Related examples</h2><ul><li><a href="ex21_vi_stirred_tank_mixer.html">Example 21: Stirred-tank mixer (VI)</a></li><li><a href="ex08_dpa_two_tank_problem.html">Example 08: Two-tank problem</a></li></ul></section><nav class="pager" aria-label="Example navigation"><a href="ex15_dpa_storage_strategy.html"><small>← Previous example</small>Optimal storage strategy</a><a href="ex22_dpa_vertical_ascend_rocket.html"><small>Next example →</small>Vertical rocket ascent</a></nav><footer>YADPF — Yet Another Dynamic Programming Function<br>Documentation for the MATLAB examples · Auralius Manurung</footer></main>
+<aside class="toc"><nav aria-label="On this page"><h2>On this page</h2><a href="#model">Model</a><a href="#objective">Objective</a><a href="#parameters">Setup</a><a href="#implementation">MATLAB implementation</a><a href="#results">Results and discussion</a></nav></aside>
+</div></body></html>

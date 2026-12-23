@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Vertical rocket ascent | YADPF</title>
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="topbar"><div class="top-inner"><button id="nav-toggle" class="nav-toggle" aria-expanded="false" aria-controls="sidebar">☰ <span>Examples</span></button><a class="brand" href="../index.html">YADPF<span> / Documentation</span></a><a class="top-link" href="https://github.com/auralius/yadpf">GitHub ↗</a></div></header>
+<div class="layout">
+<aside id="sidebar" class="sidebar"><nav aria-label="Documentation"><a class="sidehome " href="../index.html">Overview</a>
+<a class="sidehome " href="../guide.html">Getting started &amp; theory</a>
+<h2>Backward dynamic programming</h2><ol class="side-list">
+<li><a href="../examples/ex01_dpa_mountain_car.html"><span>01</span> Mountain car</a></li>
+<li><a href="../examples/ex02_dpa_mass.html"><span>02</span> Mass–damper: minimum effort</a></li>
+<li><a href="../examples/ex03_dpa_min_ise_mass.html"><span>03</span> Mass–damper: minimum squared error</a></li>
+<li><a href="../examples/ex04_dpa_fishery.html"><span>04</span> Optimal fishery harvest</a></li>
+<li><a href="../examples/ex05_dpa_dubins_car.html"><span>05</span> Dubins car</a></li>
+<li><a href="../examples/ex06_dpa_terrain_shortest_path.html"><span>06</span> Terrain shortest path</a></li>
+<li><a href="../examples/ex07_dpa_two_oven_problem.html"><span>07</span> Two-oven problem</a></li>
+<li><a href="../examples/ex08_dpa_two_tank_problem.html"><span>08</span> Two-tank problem</a></li>
+<li><a href="../examples/ex09_dpa_piecewise_mass_spring.html"><span>09</span> Piecewise mass–spring chain</a></li>
+<li><a href="../examples/ex10_dpa_van_der_pol.html"><span>10</span> Controlled Van der Pol oscillator</a></li>
+<li><a href="../examples/ex11_dpa_f8_aircraft.html"><span>11</span> F-8 aircraft stabilization</a></li>
+<li><a href="../examples/ex12_dpa_two_input_single_tank.html"><span>12</span> Single tank with two inputs</a></li>
+<li><a href="../examples/ex13_dpa_two_input_mass.html"><span>13</span> Mass–damper with two inputs</a></li>
+<li><a href="../examples/ex14_dpa_two_wheeled_robot.html"><span>14</span> Differential-drive robot</a></li>
+<li><a href="../examples/ex15_dpa_storage_strategy.html"><span>15</span> Optimal storage strategy</a></li>
+<li><a href="../examples/ex20_dpa_stirred_tank_mixer.html"><span>20</span> Stirred-tank mixer</a></li>
+<li><a class="active" aria-current="page" href="../examples/ex22_dpa_vertical_ascend_rocket.html"><span>22</span> Vertical rocket ascent</a></li>
+</ol>
+<h2>Value iteration</h2><ol class="side-list">
+<li><a href="../examples/ex16_vi_shortest_path.html"><span>16</span> Terrain shortest path (VI)</a></li>
+<li><a href="../examples/ex17_vi_mountain_car.html"><span>17</span> Mountain car (VI)</a></li>
+<li><a href="../examples/ex18_vi_fishery.html"><span>18</span> Fishery regulation (VI)</a></li>
+<li><a href="../examples/ex19_vi_min_ise_mass.html"><span>19</span> Mass–damper: minimum squared error (VI)</a></li>
+<li><a href="../examples/ex21_vi_stirred_tank_mixer.html"><span>21</span> Stirred-tank mixer (VI)</a></li>
+</ol>
+<h2>Markov decision processes</h2><ol class="side-list">
+<li><a href="../examples/ex23_mdp_two_state.html"><span>23</span> Two-state stochastic shortest path</a></li>
+<li><a href="../examples/ex24_mdp_terrain_shortest_path.html"><span>24</span> Stochastic shortest path on terrain</a></li>
+</ol></nav></aside>
+<main id="content" class="content"><div class="breadcrumbs"><a href="../index.html">Examples</a> / <a href="../index.html#dp">Backward dynamic programming</a></div><p class="eyebrow">Example 22 · Finite horizon · deterministic</p><h1>Vertical rocket ascent</h1><p class="lead">Explore a nonlinear mass, altitude, and velocity benchmark for ascent.</p><div class="actions"><a class="button" href="../source/ex22_dpa_vertical_ascend_rocket.m" download>Download MATLAB script</a><a class="text-link" href="#implementation">View code ↓</a></div><section id="model"><h2>1. Model</h2><p>Let <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>m</mi><annotation encoding="application/x-tex">m</annotation></semantics></math> be mass, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>z</mi><annotation encoding="application/x-tex">z</annotation></semantics></math> altitude and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>v</mi><annotation encoding="application/x-tex">v</annotation></semantics></math> vertical velocity, with numerical constants <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>g</mi><mo>=</mo><mn>0.01</mn></mrow><annotation encoding="application/x-tex">g=0.01</annotation></semantics></math>, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>V</mi><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">V=2</annotation></semantics></math>. The drag term and sequential updates are <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Q</mi><mo>=</mo><mn>0.05</mn><msup><mi>e</mi><mrow><mn>0.01</mn><mi>z</mi></mrow></msup><msup><mi>v</mi><mn>2</mn></msup><mo>,</mo></mrow><annotation encoding="application/x-tex">Q=0.05e^{0.01z}v^2,</annotation></semantics></math> <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>m</mi><mo>+</mo></msup><mo>=</mo><mi>m</mi><mo>−</mo><mi>h</mi><mi>u</mi><mo>,</mo><mspace width="1.0em"></mspace><msup><mi>z</mi><mo>+</mo></msup><mo>=</mo><mi>z</mi><mo>+</mo><mi>h</mi><mi>v</mi><mo>,</mo></mrow><annotation encoding="application/x-tex">m^+=m-hu,\quad z^+=z+hv,</annotation></semantics></math> <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>v</mi><mo>+</mo></msup><mo>=</mo><mi>v</mi><mo>+</mo><mi>h</mi><mrow><mo stretchy="true" form="prefix">[</mo><mfrac><mrow><mi>V</mi><mi>u</mi><mo>−</mo><mi>Q</mi></mrow><msup><mi>m</mi><mo>+</mo></msup></mfrac><mo>−</mo><mi>g</mi><mo stretchy="true" form="postfix">]</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">v^+=v+h\left[\frac{Vu-Q}{m^+}-g\right].</annotation></semantics></math></p></section><section id="objective"><h2>2. Objective</h2><h3>Stage cost</h3><p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>ℓ</mo><mo>=</mo><msub><mi>T</mi><mrow><mi mathvariant="normal">o</mi><mi mathvariant="normal">c</mi><mi mathvariant="normal">p</mi></mrow></msub><mrow><mo stretchy="true" form="prefix">[</mo><mn>10</mn><mrow><mo stretchy="true" form="prefix">|</mo><mi>m</mi><mo>−</mo><mn>0.2</mn><mo stretchy="true" form="postfix">|</mo></mrow><mo>−</mo><mn>0.01</mn><mi>z</mi><mo stretchy="true" form="postfix">]</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">\ell=T_{\mathrm{ocp}}[10|m-0.2|-0.01z].</annotation></semantics></math></p><h3>Terminal cost</h3><p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ϕ</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">|</mo><mi>m</mi><mo>−</mo><mn>0.2</mn><mo stretchy="true" form="postfix">|</mo></mrow><mo>−</mo><mn>0.01</mn><mi>z</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">\phi=|m-0.2|-0.01z.</annotation></semantics></math></p></section><section id="parameters"><h2>3. Discretization and setup</h2><div class="table-scroll"><table class="params"><tbody><tr><th scope="row">State grids</th><td><code>m=0.1:0.01:1</code>; <code>z=0:0.01:30</code>; <code>v=0:0.01:1.5</code></td></tr><tr><th scope="row">Input grids</th><td>Fuel flow: <code>0:0.01:0.04</code></td></tr><tr><th scope="row">Initial state</th><td>(1, 0, 0)</td></tr><tr><th scope="row">Reference / goal</th><td>Mass near 0.2; maximize altitude (no fixed altitude target)</td></tr><tr><th scope="row">Control interval</th><td>1</td></tr><tr><th scope="row">Dynamic step</th><td>0.02</td></tr><tr><th scope="row">Horizon / iterations</th><td>100 time units; 100 decisions</td></tr></tbody></table></div></section><section id="implementation"><h2>4. MATLAB implementation</h2><p>From the MATLAB directory containing the YADPF functions, example scripts and required data, run:</p><pre><code>ex22_dpa_vertical_ascend_rocket</code></pre><p>The script sets up the <code>dpf</code> structure, calls <code>yadpf_solve(dpf)</code>, and then uses <code>yadpf_trace</code> and <code>yadpf_plot</code>. The terminal target is expressed by the terminal-cost callback.</p><details class="source-details"><summary>Full source: ex22_dpa_vertical_ascend_rocket.m</summary><pre class="source-code"><code>% Auralius Manurung (manurung.auralius@gmail.com)
+% ME - Universitas Pertamina
+%
+% January 2022
+%
+% Lee, H. W. J., Teo, K. L., &amp; Rehbock, V. (1998). Suboptimal local +
+% feedback control for a class of constrained discrete time nonlinear
+% control problems. Computers &amp; Mathematics with Applications, 36(10?�?12),
+% 133?�?148. https://doi.org/10.1016/S0898-1221(98)80016-3
+%
+% See page 145 Section 6
+%
+% also
+%
+% K.L. Teo, C.J. Goh and K.H. Wong, A Unified Computational Approach to
+% Optimal Control Problems, Longman Scientific and Technical, (1991)
+% See Chapter 11
+%
+
+clear
+close all
+clc
+
+
+function X = state_update_fn(X, U, dt)
+g = 0.01; % km/s^2
+V = 2;    % constant gas nozzle velocity
+Q = 0.05*exp(0.01*X{2}).*(X{3}.^2); % aerodynamic drag
+
+X{1} = X{1} - U{1}*dt;
+X{2} = X{2} + X{3}*dt;
+X{3} = X{3} + ((V*U{1}-Q)./X{1} - g)*dt;
+end
+
+%%
+function J = stage_cost_fn(X, U, ~, dt)
+J =  dt*(10*abs(X{1} - 0.2)- 0.01*X{2}); % maintain the mass at 0.2
+end
+
+%%
+function J = terminal_cost_fn(X)
+J = abs(X{1} - 0.2) - 0.01*X{2} ; % negative weight means &quot;maximize&quot;
+end
+
+
+% Setup the grids for the states and the inputs
+X1 = 0.1 : 0.01   : 1;     % Mass (kg)
+X2 = 0   : 0.01   : 30;    % Altitude (km)
+X3 = 0   : 0.01   : 1.5;   % Velocity (km/h)
+U  = 0   : 0.01   : 0.04;  % Fuel mass-flow rate
+
+% Setup the horizon
+T_ocp = 1;
+Tf = 100;
+t = 0 : T_ocp : Tf;
+n_horizon = length(t);
+
+% Initiate the solver
+dpf.states              = {X1 X2 X3};
+dpf.inputs              = {U};
+dpf.T_ocp               = T_ocp;
+dpf.T_dyn               = 0.02;
+dpf.n_horizon           = length(t);
+dpf.state_update_fn     = @state_update_fn;
+dpf.stage_cost_fn       = @stage_cost_fn;
+dpf.terminal_cost_fn    = @terminal_cost_fn;
+
+% Initiate and run the solver, do forward tracing and plot the results
+dpf = yadpf_solve(dpf);
+dpf = yadpf_trace(dpf, [1 0 0]);
+yadpf_plot(dpf, &#x27;-&#x27;);
+%%
+
+</code></pre><a href="../source/ex22_dpa_vertical_ascend_rocket.m" download>Save .m file</a></details></section><section id="results"><h2>5. Results and discussion</h2><figure><a href="../assets/figures/vertical_ascend_rocket.png"><img loading="lazy" alt="MATLAB result — Vertical rocket ascent." src="../assets/figures/vertical_ascend_rocket.png"></a><figcaption>MATLAB result — Vertical rocket ascent.</figcaption></figure><p>The negative altitude term rewards ascent, while the mass penalty encourages proximity to 0.2 throughout the trajectory as well as at the end. This is a numerical teaching benchmark, not a physically validated vehicle model: the script’s velocity and acceleration unit comments are inconsistent, and division by mass requires a positive mass. The state grid contains over 41 million nodes; state–input arrays and the 101-node policy can demand tens of GB or more. Start with a much coarser grid.</p></section><nav class="pager" aria-label="Example navigation"><a href="ex20_dpa_stirred_tank_mixer.html"><small>← Previous example</small>Stirred-tank mixer</a><a href="../index.html"><small>All examples →</small>Overview</a></nav><footer>YADPF — Yet Another Dynamic Programming Function<br>Documentation for the MATLAB examples · Auralius Manurung</footer></main>
+<aside class="toc"><nav aria-label="On this page"><h2>On this page</h2><a href="#model">Model</a><a href="#objective">Objective</a><a href="#parameters">Setup</a><a href="#implementation">MATLAB implementation</a><a href="#results">Results and discussion</a></nav></aside>
+</div></body></html>

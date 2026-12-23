@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Two-state stochastic shortest path | YADPF</title>
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="topbar"><div class="top-inner"><button id="nav-toggle" class="nav-toggle" aria-expanded="false" aria-controls="sidebar">☰ <span>Examples</span></button><a class="brand" href="../index.html">YADPF<span> / Documentation</span></a><a class="top-link" href="https://github.com/auralius/yadpf">GitHub ↗</a></div></header>
+<div class="layout">
+<aside id="sidebar" class="sidebar"><nav aria-label="Documentation"><a class="sidehome " href="../index.html">Overview</a>
+<a class="sidehome " href="../guide.html">Getting started &amp; theory</a>
+<h2>Backward dynamic programming</h2><ol class="side-list">
+<li><a href="../examples/ex01_dpa_mountain_car.html"><span>01</span> Mountain car</a></li>
+<li><a href="../examples/ex02_dpa_mass.html"><span>02</span> Mass–damper: minimum effort</a></li>
+<li><a href="../examples/ex03_dpa_min_ise_mass.html"><span>03</span> Mass–damper: minimum squared error</a></li>
+<li><a href="../examples/ex04_dpa_fishery.html"><span>04</span> Optimal fishery harvest</a></li>
+<li><a href="../examples/ex05_dpa_dubins_car.html"><span>05</span> Dubins car</a></li>
+<li><a href="../examples/ex06_dpa_terrain_shortest_path.html"><span>06</span> Terrain shortest path</a></li>
+<li><a href="../examples/ex07_dpa_two_oven_problem.html"><span>07</span> Two-oven problem</a></li>
+<li><a href="../examples/ex08_dpa_two_tank_problem.html"><span>08</span> Two-tank problem</a></li>
+<li><a href="../examples/ex09_dpa_piecewise_mass_spring.html"><span>09</span> Piecewise mass–spring chain</a></li>
+<li><a href="../examples/ex10_dpa_van_der_pol.html"><span>10</span> Controlled Van der Pol oscillator</a></li>
+<li><a href="../examples/ex11_dpa_f8_aircraft.html"><span>11</span> F-8 aircraft stabilization</a></li>
+<li><a href="../examples/ex12_dpa_two_input_single_tank.html"><span>12</span> Single tank with two inputs</a></li>
+<li><a href="../examples/ex13_dpa_two_input_mass.html"><span>13</span> Mass–damper with two inputs</a></li>
+<li><a href="../examples/ex14_dpa_two_wheeled_robot.html"><span>14</span> Differential-drive robot</a></li>
+<li><a href="../examples/ex15_dpa_storage_strategy.html"><span>15</span> Optimal storage strategy</a></li>
+<li><a href="../examples/ex20_dpa_stirred_tank_mixer.html"><span>20</span> Stirred-tank mixer</a></li>
+<li><a href="../examples/ex22_dpa_vertical_ascend_rocket.html"><span>22</span> Vertical rocket ascent</a></li>
+</ol>
+<h2>Value iteration</h2><ol class="side-list">
+<li><a href="../examples/ex16_vi_shortest_path.html"><span>16</span> Terrain shortest path (VI)</a></li>
+<li><a href="../examples/ex17_vi_mountain_car.html"><span>17</span> Mountain car (VI)</a></li>
+<li><a href="../examples/ex18_vi_fishery.html"><span>18</span> Fishery regulation (VI)</a></li>
+<li><a href="../examples/ex19_vi_min_ise_mass.html"><span>19</span> Mass–damper: minimum squared error (VI)</a></li>
+<li><a href="../examples/ex21_vi_stirred_tank_mixer.html"><span>21</span> Stirred-tank mixer (VI)</a></li>
+</ol>
+<h2>Markov decision processes</h2><ol class="side-list">
+<li><a class="active" aria-current="page" href="../examples/ex23_mdp_two_state.html"><span>23</span> Two-state stochastic shortest path</a></li>
+<li><a href="../examples/ex24_mdp_terrain_shortest_path.html"><span>24</span> Stochastic shortest path on terrain</a></li>
+</ol></nav></aside>
+<main id="content" class="content"><div class="breadcrumbs"><a href="../index.html">Examples</a> / <a href="../index.html#mdp">Markov decision processes</a></div><p class="eyebrow">Example 23 · Stochastic shortest path</p><h1>Two-state stochastic shortest path</h1><p class="lead">Validate stochastic dynamic programming with an exactly solvable absorbing-goal MDP.</p><div class="actions"><a class="button" href="../source/ex23_mdp_two_state.m" download>Download MATLAB script</a><a class="text-link" href="#implementation">View code ↓</a></div><section id="model"><h2>1. Model</h2><p>The state is either 0 (not yet at the goal) or 1 (goal). At state 0, each action incurs its own cost and has two possible outcomes.</p>
+<div class="table-scroll"><table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 26%" />
+<col style="width: 26%" />
+<col style="width: 26%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Action</th>
+<th style="text-align: right;">Cost at state 0</th>
+<th style="text-align: right;">Probability of goal</th>
+<th style="text-align: right;">Probability of staying at 0</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0.5</td>
+<td style="text-align: right;">0.5</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">0.9</td>
+<td style="text-align: right;">0.1</td>
+</tr>
+</tbody>
+</table></div>
+<p>At state 1, both actions have zero cost and return to state 1 with probability one. The transition arrays use rows for actions, columns for states and pages for possible outcomes. MATLAB state index 2 corresponds to physical state 1.</p></section><section id="objective"><h2>2. Objective</h2><h3>Stage cost</h3><p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>ℓ</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo>,</mo><mi>u</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>u</mi><mspace width="0.167em"></mspace><msub><mn>𝟏</mn><mrow><mi>x</mi><mo>=</mo><mn>0</mn></mrow></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">\ell(x,u)=u\,\mathbf{1}_{x=0}.</annotation></semantics></math> The undiscounted Bellman equation averages all successor costs for a given action: <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>J</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mo>min</mo><mo stretchy="false" form="prefix">{</mo><mn>1</mn><mo>+</mo><mn>0.5</mn><mi>J</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mspace width="0.278em"></mspace><mn>2</mn><mo>+</mo><mn>0.1</mn><mi>J</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="false" form="postfix">}</mo><mo>,</mo><mspace width="2.0em"></mspace><mi>J</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>0</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">J(0)=\min\{1+0.5J(0),\;2+0.1J(0)\},\qquad J(1)=0.</annotation></semantics></math> Solving each stationary alternative gives <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mn>0.5</mn><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">1/0.5=2</annotation></semantics></math> and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi>/</mi><mn>0.9</mn><mo>=</mo><mn>2.222</mn><mi>…</mi></mrow><annotation encoding="application/x-tex">2/0.9=2.222\ldots</annotation></semantics></math>. At <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>J</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">J(0)=2</annotation></semantics></math>, action 1 has cost 2 and action 2 has cost 2.2; hence <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>J</mi><mo>*</mo></msup><mo>=</mo><mrow><mo stretchy="true" form="prefix">[</mo><mn>2</mn><mo>,</mo><mspace width="0.278em"></mspace><mn>0</mn><mo stretchy="true" form="postfix">]</mo></mrow><mo>,</mo><mspace width="2.0em"></mspace><msup><mi>u</mi><mo>*</mo></msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>1</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">J^*=[2,\;0],\qquad u^*(0)=1.</annotation></semantics></math></p><p>There is no separate finite-horizon terminal penalty. The absorbing goal has zero value.</p></section><section id="parameters"><h2>3. Discretization and setup</h2><div class="table-scroll"><table class="params"><tbody><tr><th scope="row">State grids</th><td><code>[0 1]</code> (state 1 is absorbing)</td></tr><tr><th scope="row">Input grids</th><td><code>[1 2]</code></td></tr><tr><th scope="row">Initial state</th><td>0</td></tr><tr><th scope="row">Reference / goal</th><td>1 (absorbing goal)</td></tr><tr><th scope="row">Control interval</th><td>1</td></tr><tr><th scope="row">Dynamic step</th><td>Not used</td></tr><tr><th scope="row">Horizon / iterations</th><td>200 VI iterations; tolerance 1e−10</td></tr><tr><th scope="row">Discount factor</th><td>1 (undiscounted)</td></tr></tbody></table></div></section><section id="implementation"><h2>4. MATLAB implementation</h2><p>From the MATLAB directory containing the YADPF functions, example scripts and required data, run:</p><pre><code>ex23_mdp_two_state</code></pre><p>The script calls <code>yadpf_mdpsolve(dpf, 1e-10)</code>. It prints the computed and exact values, verifies the policy and residual, tests the deterministic special case, and plots the value function and convergence.</p><p><a href="../source/yadpf_mdpsolve.m" download>Download the MDP solver</a>.</p><details class="source-details"><summary>Full source: ex23_mdp_two_state.m</summary><pre class="source-code"><code>% Two-state stochastic shortest-path problem
+% Analytical validation of yadpf_mdpsolve.
+%
+% State 0: initial state
+% State 1: absorbing goal
+% Action 1: cost 1, success probability 0.5
+% Action 2: cost 2, success probability 0.9
+
+clear
+close all
+clc
+
+% Setup the states and the inputs
+X = [0 1];
+U = [1 2];
+
+% Prepare the structure
+dpf.states           = {X};
+dpf.inputs           = {U};
+dpf.T_ocp            = 1;
+dpf.max_iter         = 200;
+dpf.stage_cost_fn    = @stage_cost_fn;
+dpf.goal_nodes       = 2; % MATLAB index of state 1
+
+% Transition tables: rows = inputs, columns = states, pages = outcomes.
+% A success leads to the goal; a failure leaves the state unchanged.
+% At the goal, every action stays there at zero cost.
+dpf.next_ind(:,:,1) = uint32([2 2; 2 2]);
+dpf.next_ind(:,:,2) = uint32([1 2; 1 2]);
+
+dpf.prob(:,:,1) = [0.5 1; 0.9 1];
+dpf.prob(:,:,2) = [0.5 0; 0.1 0];
+
+% Solve the MDP (no discount factor)
+dpf = yadpf_mdpsolve(dpf, 1e-10);
+
+% Analytical reference: J(A) = min(1/0.5, 2/0.9) = 2.
+J_exact = [2 0];
+u_star = dpf.inputs{1}(dpf.U_star_matrix{1}(1));
+
+fprintf(&#x27;\nComputed J : [%.12f %.12f]\n&#x27;, dpf.J);
+fprintf(&#x27;Exact J    : [%.12f %.12f]\n&#x27;, J_exact);
+fprintf(&#x27;Optimal action at initial state: %g\n&#x27;, u_star);
+
+assert(dpf.converged, &#x27;Stochastic value iteration did not converge.&#x27;);
+assert(norm(dpf.J-J_exact, inf) &lt; 1e-8, &#x27;Incorrect value function.&#x27;);
+assert(u_star == 1, &#x27;Incorrect initial-state policy.&#x27;);
+assert(dpf.bellman_residual &lt; 1e-8, &#x27;Bellman residual too large.&#x27;);
+fprintf(&#x27;STOCHASTIC_MDP_TEST_PASS\n&#x27;);
+
+% Deterministic special case: both actions always reach the goal.
+% The third dimension collapses to one outcome.
+dpf_det = dpf;
+dpf_det.next_ind = uint32([2 2; 2 2]);
+dpf_det.prob = ones(2,2);
+dpf_det = yadpf_mdpsolve(dpf_det, 1e-10);
+
+assert(dpf_det.converged &amp;&amp; norm(dpf_det.J-[1 0], inf) &lt; 1e-8, ...
+    &#x27;Incorrect deterministic special case.&#x27;);
+assert(dpf_det.U_star_matrix{1}(1) == 1, &#x27;Incorrect deterministic policy.&#x27;);
+fprintf(&#x27;DETERMINISTIC_LIMIT_TEST_PASS\n&#x27;);
+
+% Plot the stochastic example
+figure
+subplot(2,1,1)
+bar(X, dpf.J)
+xlabel(&#x27;State&#x27;)
+ylabel(&#x27;Optimal cost-to-go&#x27;)
+grid on
+
+subplot(2,1,2)
+semilogy(1:dpf.n_iter, max(dpf.delta_J, eps), &#x27;LineWidth&#x27;, 2)
+xlabel(&#x27;Iteration&#x27;)
+ylabel(&#x27;Maximum change in J&#x27;)
+grid on
+
+%% The stage cost function
+function J = stage_cost_fn(X, U, ~, dt)
+J = dt * U{1} .* (X{1} == 0);
+end
+</code></pre><a href="../source/ex23_mdp_two_state.m" download>Save .m file</a></details></section><section id="results"><h2>5. Results and discussion</h2><figure><a href="../assets/figures/mdp_analytical.png"><img loading="lazy" src="../assets/figures/mdp_analytical.png" alt="Analytical value J(0)=2, J(1)=0 and geometrically decreasing changes through iteration 35"></a><figcaption>Analytical value function and convergence for the two-state Bellman equation.</figcaption></figure><h3 id="why-the-more-reliable-action-is-not-always-optimal">Why the more reliable action is not always optimal</h3>
+<p>The action is selected by minimizing <strong>expected cumulative cost</strong>, not by maximizing the probability of reaching the goal at the next attempt. Action 2 succeeds with probability 0.9, but its cost per attempt is twice as large as that of action 1.</p>
+<p>If a fixed action with success probability <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math> is repeated after each failure, the number <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math> of attempts until success is geometrically distributed:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>Pr</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>N</mi><mo>=</mo><mi>n</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>p</mi><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow></msup><mi>p</mi><mo>,</mo><mspace width="2.0em"></mspace><mi>n</mi><mo>=</mo><mn>1</mn><mo>,</mo><mn>2</mn><mo>,</mo><mi>…</mi><mo>,</mo><mspace width="2.0em"></mspace><mi>𝔼</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>N</mi><mo stretchy="true" form="postfix">]</mo></mrow><mo>=</mo><mfrac><mn>1</mn><mi>p</mi></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">\Pr(N=n)=(1-p)^{n-1}p,\qquad n=1,2,\ldots,\qquad \mathbb E[N]=\frac{1}{p}.</annotation></semantics></math></p>
+<p>With a constant cost <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>c</mi><annotation encoding="application/x-tex">c</annotation></semantics></math> for every attempt, the expected total cost is <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi><mi>/</mi><mi>p</mi></mrow><annotation encoding="application/x-tex">c/p</annotation></semantics></math>. The derivation also follows from the Bellman equation for one fixed action, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>J</mi><mo>=</mo><mi>c</mi><mo>+</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>p</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>J</mi></mrow><annotation encoding="application/x-tex">J=c+(1-p)J</annotation></semantics></math>. The resulting alternatives are:</p>
+<div class="table-scroll"><table>
+<thead>
+<tr class="header">
+<th>Policy</th>
+<th style="text-align: right;">Expected number of attempts</th>
+<th style="text-align: right;">Expected cumulative cost</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Always select action 1</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">2</td>
+</tr>
+<tr class="even">
+<td>Always select action 2</td>
+<td style="text-align: right;">1.111…</td>
+<td style="text-align: right;">2.222…</td>
+</tr>
+</tbody>
+</table></div>
+<p>Action 2 would be preferable for minimum expected time with equal attempt durations, but action 1 minimizes the cost specified in this example. This illustrates the importance of defining the objective before choosing the policy.</p>
+<h3 id="working-through-the-first-bellman-iterations">Working through the first Bellman iterations</h3>
+<p>Initialize <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>J</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow></msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msup><mi>J</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow></msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">J^{(0)}(0)=J^{(0)}(1)=0</annotation></semantics></math>. The goal remains at zero throughout.</p>
+<div class="table-scroll"><table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: right;">Iteration <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math></th>
+<th style="text-align: right;">Action 1 candidate</th>
+<th style="text-align: right;">Action 2 candidate</th>
+<th style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>J</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>i</mi><mo stretchy="true" form="postfix">)</mo></mrow></msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">J^{(i)}(0)</annotation></semantics></math></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">1.5</td>
+<td style="text-align: right;">2.1</td>
+<td style="text-align: right;">1.5</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">1.75</td>
+<td style="text-align: right;">2.15</td>
+<td style="text-align: right;">1.75</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">1.875</td>
+<td style="text-align: right;">2.175</td>
+<td style="text-align: right;">1.875</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>∞</mi><annotation encoding="application/x-tex">\infty</annotation></semantics></math></td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">2.2</td>
+<td style="text-align: right;">2</td>
+</tr>
+</tbody>
+</table></div>
+<p>The candidates are evaluated from the value function at the preceding iteration. Each iteration sums the contributions of the success and failure outcomes of an action <strong>before</strong> comparing actions. The probability is a model parameter, not a decision variable. For example, at the second iteration the candidates are <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>+</mo><mn>0.5</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mn>0.5</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>1.5</mn></mrow><annotation encoding="application/x-tex">1+0.5(0)+0.5(1)=1.5</annotation></semantics></math> and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo>+</mo><mn>0.9</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mn>0.1</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>2.1</mn></mrow><annotation encoding="application/x-tex">2+0.9(0)+0.1(1)=2.1</annotation></semantics></math>.</p>
+<p>For this example, action 1 minimizes every update starting from zero, so</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>J</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>i</mi><mo stretchy="true" form="postfix">)</mo></mrow></msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>2</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><msup><mn>2</mn><mrow><mi>−</mi><mi>i</mi></mrow></msup><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>Δ</mi><mi>i</mi></msub><mo>=</mo><msup><mn>2</mn><mrow><mi>−</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>i</mi><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow></msup><mi>.</mi></mrow><annotation encoding="application/x-tex">J^{(i)}(0)=2(1-2^{-i}),\qquad \Delta_i=2^{-(i-1)}.</annotation></semantics></math></p>
+<p>With tolerance <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>10</mn><mrow><mi>−</mi><mn>10</mn></mrow></msup><annotation encoding="application/x-tex">10^{-10}</annotation></semantics></math> the maximum change first falls below the tolerance at iteration 35. The geometric reduction explains the straight line on the logarithmic convergence plot. The MATLAB script checks the exact value, optimal action and Bellman residual with assertions.</p>
+<h3 id="matlab-indices-and-the-deterministic-limit">MATLAB indices and the deterministic limit</h3>
+<p>The physical states are <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0</mn><annotation encoding="application/x-tex">0</annotation></semantics></math> and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>1</mn><annotation encoding="application/x-tex">1</annotation></semantics></math>, but MATLAB indices are <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>1</mn><annotation encoding="application/x-tex">1</annotation></semantics></math> and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>2</mn><annotation encoding="application/x-tex">2</annotation></semantics></math>. In the success page of <code>dpf.next_ind</code>, both actions at state 0 point to index 2; in the failure page they point to index 1. At the goal both pages point to index 2.</p>
+<p>The script makes a second copy of the problem and assigns probability one to reaching the goal in a single attempt. The exact solution becomes <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>J</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">[</mo><mn>1</mn><mo>,</mo><mn>0</mn><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">J=[1,0]</annotation></semantics></math> with action 1 still optimal. This tests the deterministic <em>absorbing-goal</em> limit of the MDP solver, not finite-horizon backward DP.</p>
+<p>The next example applies the same principle to stochastic movement across a terrain: an action can succeed or fail, but the value is an expected cost-to-go.</p></section><section class="related"><h2>Related examples</h2><ul><li><a href="ex24_mdp_terrain_shortest_path.html">Example 24: Stochastic shortest path on terrain</a></li></ul></section><nav class="pager" aria-label="Example navigation"><a href="../index.html"><small>← Back</small>All examples</a><a href="ex24_mdp_terrain_shortest_path.html"><small>Next example →</small>Stochastic shortest path on terrain</a></nav><footer>YADPF — Yet Another Dynamic Programming Function<br>Documentation for the MATLAB examples · Auralius Manurung</footer></main>
+<aside class="toc"><nav aria-label="On this page"><h2>On this page</h2><a href="#model">Model</a><a href="#objective">Objective</a><a href="#parameters">Setup</a><a href="#implementation">MATLAB implementation</a><a href="#results">Results and discussion</a></nav></aside>
+</div></body></html>
