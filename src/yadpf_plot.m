@@ -20,9 +20,14 @@ if nargin < 2
     line_style = '-';
 end
 
-n =  length(dpf.u_star{1});
-tf = n * dpf.T_dyn;
-t = linspace(0, tf, n);
+n = length(dpf.u_star{1});
+n_plot_states = dpf.n_states;
+
+if isfield(dpf, 't_star')
+    t = dpf.t_star;
+else
+    t = (0:n-1)' * dpf.T_dyn;
+end
 
 figure
 
