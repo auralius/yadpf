@@ -1,5 +1,7 @@
 # YADPF Certification Toolbox v0.1
 
+> **v0.2 regional extension:** See [README_REGIONAL.md](README_REGIONAL.md) for the new initial-cell sequence certificate. The original nominal v0.1 API below remains supported.
+
 A reusable, independent **nominal optimality-gap verifier** for a supported class of
 finite-horizon sampled OCPs. This release generalizes the grid-free affine
 Bellman subsolution used in the previous 2-D and 4-D certification experiments.

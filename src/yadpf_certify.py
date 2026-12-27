@@ -219,10 +219,15 @@ def replay(m, trace=None):
     return J+m.state_cost(x,m.N),tuple(xs)
 
 
-def state_boxes(m,mode):
+def state_boxes(m,mode,initial_box=None):
+    # Default preserves the original nominal certificate. For a regional
+    # proof, propagate all feasible starts in the supplied closed box.
+    lo,hi=(m.x0,m.x0) if initial_box is None else initial_box
+    if len(lo)!=m.n or len(hi)!=m.n or not all(a<=l<=x<=h<=b for a,l,x,h,b in zip(m.lo,lo,m.x0,hi,m.hi)):
+        raise ValueError('invalid initial box or LP candidate point outside it')
     if mode=='box': return [(m.lo,m.hi)]*(m.N+1)
     if mode!='reachable': raise ValueError('mode must be box or reachable')
-    lo=hi=m.x0; boxes=[(lo,hi)]
+    boxes=[(lo,hi)]
     Bu=[mv(m.B,u) for u in m.actions]
     ou=tuple(zip(*Bu))
     amin=tuple(min(r) for r in ou); amax=tuple(max(r) for r in ou)
@@ -235,8 +240,8 @@ def state_boxes(m,mode):
     return boxes
 
 
-def term_data(m,mode):
-    boxes=state_boxes(m,mode)
+def term_data(m,mode,initial_box=None):
+    boxes=state_boxes(m,mode,initial_box)
     return [(k,t,*proj_range(t.h,*boxes[k])) for k in range(m.N+1)
             for t in (m.terminal if k==m.N else m.stage)]
 
@@ -353,11 +358,11 @@ def support(t,a,l,h):
     return min(-a*l,-a*h),count,True
 
 
-def verify_supports(m,mode,witness):
+def verify_supports(m,mode,witness,initial_box=None):
     """Independent exact verification of candidate (slope, intercept) pairs.
     Reconstructs the lower function and enumerates ALL joint actions. No LP.
     """
-    terms=term_data(m,mode)
+    terms=term_data(m,mode,initial_box)
     if len(witness)!=len(terms): raise ValueError('witness length mismatch')
     ps=[[F(0)]*m.n for _ in range(m.N+1)]
     cs=[F(0)]*(m.N+1); boxes=0
@@ -376,15 +381,15 @@ def verify_supports(m,mode,witness):
     return max(F(0),dot(p,m.x0)+c),tuple(reversed(history)),boxes
 
 
-def certify(m,mode='reachable',samples=1025):
+def certify(m,mode='reachable',samples=1025,initial_box=None):
     if not isinstance(samples,int) or samples<2: raise ValueError('samples must be integer >=2')
-    data=term_data(m,mode)
+    data=term_data(m,mode,initial_box)
     slopes,lp,status=candidate_slopes(m,data,samples)
     witness=[];boxes=fallbacks=0
     for (_,t,l,h),a in zip(data,slopes):
         b,n,fb=support(t,a,l,h);boxes+=n;fallbacks+=int(fb)
         witness.append((str(a),str(b)))
-    low,history,proof_boxes=verify_supports(m,mode,witness)
+    low,history,proof_boxes=verify_supports(m,mode,witness,initial_box)
     return low,history,dict(mode=mode,lp_candidate=lp,lp_status=status,bernstein_boxes=proof_boxes,
                             candidate_bernstein_boxes=boxes,fallbacks=fallbacks,
                             lp_samples_per_term=samples,witness=witness)
