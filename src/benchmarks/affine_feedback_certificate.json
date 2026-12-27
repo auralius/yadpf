@@ -1,0 +1,83 @@
+{
+  "schema_version": 1,
+  "certified": true,
+  "policy_type": "quantized_online_feedback_lookup",
+  "scope": "exact declared sampled model, closed initial region, actual exported lookup table; no MCU or arbitrary callback equivalence",
+  "model_sha256": "a2ce1696116f14c9196a5c6f5e1788cbf631ac856e29eeb2d380b65ad030aa2b",
+  "feedback_sha256": "7f0a8addc280160af64ad5139aa1abc00c7147dc88818832c363ed3fcb9b805d",
+  "N": 3,
+  "n_initial_cells": 1,
+  "state_bits": 32,
+  "hill_subdivisions": 1,
+  "lower_bound": 0.41236059204672093,
+  "upper_bound": 0.5169014558196068,
+  "gap_upper": 0.059746945044935273,
+  "min_sampled_slack": 0.4071044921875,
+  "lower_decimal": "0.412360592046",
+  "upper_decimal": "0.516901455820",
+  "gap_decimal": "0.059746945045",
+  "peak_boxes": 6,
+  "total_boxes": 17,
+  "lower_seconds": 0.06368874899999355,
+  "upper_seconds": 0.0038457320000020445,
+  "seconds": 0.06760294499997599,
+  "cells": [
+    {
+      "mode": "reachable",
+      "lower_witness": [
+        [
+          "-7589928766573961/18014398509481984",
+          "147484983507799665489625116298415/1298074214633706907132624082305024"
+        ],
+        [
+          "739077972295789/4503599627370496",
+          "1950147211338937777263495598487/60847228810955011271841753858048"
+        ],
+        [
+          "-15/128",
+          "2655/65536"
+        ],
+        [
+          "63/256",
+          "2709/65536"
+        ],
+        [
+          "-15/128",
+          "2655/65536"
+        ],
+        [
+          "63/256",
+          "2709/65536"
+        ],
+        [
+          "-1/8",
+          "39/512"
+        ],
+        [
+          "3/8",
+          "9/128"
+        ]
+      ],
+      "lp_status": "LP_candidate_only",
+      "lower_bound": 0.41236059204672093,
+      "upper_bound": 0.5169014558196068,
+      "gap_upper": 0.059746945044935273,
+      "lower_decimal": "0.412360592046",
+      "upper_decimal": "0.516901455820",
+      "gap_decimal": "0.059746945045",
+      "min_sampled_slack": 0.4071044921875,
+      "lower_seconds": 0.06368874899999355,
+      "upper_seconds": 0.0038457320000020445,
+      "seconds": 0.0675348020000115,
+      "method": "cell_box_residual",
+      "stage_boxes": [
+        4,
+        6,
+        6,
+        1
+      ],
+      "total_boxes": 17,
+      "peak_boxes": 6
+    }
+  ]
+}

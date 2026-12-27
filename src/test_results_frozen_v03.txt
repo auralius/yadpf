@@ -1,0 +1,55 @@
+test_active_box (__main__.Tests.test_active_box) ... ok
+test_decomposition (__main__.Tests.test_decomposition) ... ok
+test_directed_output (__main__.Tests.test_directed_output) ... ok
+test_hill_nonconvex (__main__.Tests.test_hill_nonconvex) ... ok
+test_invalid_models (__main__.Tests.test_invalid_models) ... ok
+test_mat_cli_and_witness (__main__.Tests.test_mat_cli_and_witness) ... ok
+test_signed_multi_input_full_psd (__main__.Tests.test_signed_multi_input_full_psd) ... ok
+test_zero_state_cost (__main__.Tests.test_zero_state_cost) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 2.273s
+
+OK
+Active sampled box: 17/27 feasible sequences, infeasible replay rejected
+Non-default Hill projection, target, weights: 27 feasible sequences, both modes
+Signed affine drift + 2 inputs + non-diagonal Q/R/Qf: 216 exact feasible sequences, both modes
+pk2d box 3.338438934043 3.339700333749 0.001261399706 0.493 s
+pk2d reachable 3.338442239063 3.339700333749 0.001258094686 0.366 s
+box: lower 3.338438934043, upper 3.339700333749, gap <= 0.001261399706; 0.005 s
+reachable: lower 3.338442239063, upper 3.339700333749, gap <= 0.001258094686; 0.006 s
+Sampled hard-box feasibility and nominal gap only; no ODE/intersample/region or arbitrary callback proof.
+pk4d box 0.969186223961 1.099160010598 0.129973786637 0.722 s
+pk4d reachable 1.097275345544 1.099160010598 0.001884665054 0.779 s
+box: lower 0.969186223961, upper 1.099160010598, gap <= 0.129973786637; 0.213 s
+reachable: lower 1.097275345544, upper 1.099160010598, gap <= 0.001884665054; 0.250 s
+Sampled hard-box feasibility and nominal gap only; no ODE/intersample/region or arbitrary callback proof.
+Both previous nominal benchmark regressions and saved witness rechecks PASS.
+test_hill_upper_and_tamper (__main__.RegionalTests.test_hill_upper_and_tamper) ... ok
+test_mat_cli (__main__.RegionalTests.test_mat_cli) ... ok
+test_partition_rejections (__main__.RegionalTests.test_partition_rejections) ... ok
+test_reject_unsafe_cell (__main__.RegionalTests.test_reject_unsafe_cell) ... ok
+test_signed_atlas (__main__.RegionalTests.test_signed_atlas) ... ok
+test_singleton_nominal (__main__.RegionalTests.test_singleton_nominal) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 4.220s
+
+OK
+4-cell signed two-input atlas: exact feasibility, 36 initial-state points x 216 sequences, witness recheck
+test_active_sampled_box_and_rejection (__main__.FeedbackTests.test_active_sampled_box_and_rejection) ... ok
+test_benchmark_witnesses (__main__.FeedbackTests.test_benchmark_witnesses) ... pk2d rechecked gap 0.001777606105
+affine rechecked gap 0.059746945045
+pk4d rechecked gap 0.018988899662
+ok
+test_hill_rational_bernstein_ratio (__main__.FeedbackTests.test_hill_rational_bernstein_ratio) ... ok
+test_invalid_lookup (__main__.FeedbackTests.test_invalid_lookup) ... ok
+test_mat_cli_and_hash (__main__.FeedbackTests.test_mat_cli_and_hash) ... ok
+test_policy_independent_lower_reuse (__main__.FeedbackTests.test_policy_independent_lower_reuse) ... ok
+test_region_against_exhaustive (__main__.FeedbackTests.test_region_against_exhaustive) ... ok
+test_right_tie_and_online_change (__main__.FeedbackTests.test_right_tie_and_online_change) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 3.361s
+
+OK
