@@ -1,105 +1,196 @@
-function dpf = yadpf_trace(dpf, x0)
-% Forward tracing to extract the optimal inputs for a given initial condition
-% By using the extracted optimal input, the sytem is simulated to calculate 
-% the resulting optimal states
+function dpf = yadpf_trace(dpf,x0)
+% Forward tracing with ZOH: snap-based policy or interpolated feedback.
 %
-% Syntax:  yadpf_trace(dpf, x0)
+% Syntax: dpf = yadpf_trace(dpf,x0)
 %
-% Inputs:
-%    dpf - The data structure for the optimal control problem
-%    x0  - The initial states (1xn vector)
-%
-% Outputs: -   
-%    dpf - The data same data structure with the optimal inputs stored in
-%          dpf.u_star and the optimal states in dpf.x_star
+% In both cases, the chosen input is held for the entire T_ocp interval.
+% Snap: follow the original grid descendant matrix.
+% Linear: at the actual physical state, evaluate all candidate successors
+% and interpolate the next-stage value function stored in J_history.
 %
 % Author:
 %   Auralius Manurung
-%   Universitas Pertamina 
+%   Universitas Pertamina
 %   auralius.manurung@ieee.org
 
 %------------- BEGIN CODE --------------
 
-% Where to keep the tracing results
-u_star_lores(1:dpf.n_inputs) = deal({0});  % the original optimal inputs, before up-sampling
-u_star(1:dpf.n_inputs)       = deal({0});  % the up-sampled optimal inputs 
-x_star_lores(1:dpf.n_states) = deal({0});  % the optimal unsimulated states, this is taken from the descendant matrix
+is_linear = isfield(dpf,'value_method') && strcmp(dpf.value_method,'linear');
+assert(~isfield(dpf,'hold_method') || ~strcmp(dpf.hold_method,'linear'), ...
+    'This tracing function supports ZOH only.');
+nx = dpf.n_states;
+nu = dpf.n_inputs;
+H = dpf.n_horizon;
+N = H-1;
+r = round(dpf.T_ocp/dpf.T_dyn);
+ratio = dpf.T_ocp/dpf.T_dyn;
+assert(isfinite(ratio) && dpf.T_dyn>0 && dpf.T_ocp>0 && ...
+    r>=1 && abs(ratio-r)<=1e-10*max(1,ratio), ...
+    'T_ocp/T_dyn must be a positive integer.');
+validateattributes(x0,{'numeric'},{'real','finite','vector','numel',nx});
+x0 = double(x0(:));
+lb = dpf.lb(:);
+ub = dpf.ub(:);
+assert(all(x0>=lb & x0<=ub),'Initial state outside the state grid.');
+X = num2cell(x0.');
 
-% Start from the IC: x0
-s_sub = cell(1, dpf.n_states);
-for i = 1 : dpf.n_states
-    s_sub{i} = snap(x0(i), dpf.lb(i), dpf.ub(i), dpf.nX(i));
-    x_star_lores{i} = dpf.states{i}(s_sub{i});
+if is_linear
+    assert(isfield(dpf,'J_history') && ...
+        isequal(size(dpf.J_history),[dpf.nXX H]), ...
+        'Solve with linear value interpolation first.');
+    % All joint input combinations, in the same ordering as the solver.
+    b = flexible_ind2sub(dpf.nU,(1:dpf.nUU)');
+    U_candidates = cell(1,nu);
+    for i = 1:nu
+        U_candidates{i} = reshape(dpf.inputs{i}(b{i}),[],1);
+    end
+    penalty = dpf.boundary_penalty;
+    dpf.trace_predicted_cost = interpolate_value(dpf.states,dpf.nX, ...
+        dpf.J_history(:,1),X);
+else
+    % Locate the original snapped initial state.
+    sub = cell(1,nx);
+    for i = 1:nx
+        if dpf.nX(i)==1
+            sub{i} = 1;
+        else
+            sub{i} = snap(x0(i),lb(i),ub(i),dpf.nX(i));
+        end
+    end
+    s_id = double(flexible_sub2ind(dpf.nX,sub{:}));
+    dpf.trace_predicted_cost = dpf.J(s_id);
 end
 
-s_id = flexible_sub2ind(dpf.nX, s_sub{:});
-
-% Trace to the end horizon
-fprintf('Forward tracing, please wait...\n')
-
-for k = 1 : dpf.n_horizon-1
-    for i = 1 : dpf.n_inputs
-        u_star_lores{i}(k,1) = dpf.inputs{i}(dpf.U_star_matrix{i}(k, s_id));        
+% Store all physical substeps, including the final time.
+x = zeros(nx,N*r+1);
+u = zeros(nu,N*r+1);
+x_lores = zeros(nx,H);
+u_lores = zeros(nu,N);
+stage_cost = zeros(1,N);
+x(:,1) = x0;
+if is_linear
+    x_lores(:,1) = x0;
+else
+    for i = 1:nx
+        x_lores(i,1) = dpf.states{i}(sub{i});
     end
-    
-    s_id = dpf.descendant_matrix(k, s_id);
-    
-    if size(dpf.nX, 2) == 1
-        [s_sub{:}]  = ind2sub([1, dpf.nX], s_id); 
+end
+fprintf('Forward tracing, please wait...\n');
+
+for k = 1:N
+    j0 = (k-1)*r+1;
+
+    if is_linear
+        % The initial state here is the ACTUAL physical state, not a
+        % snapped grid node. Evaluate every candidate over one T_ocp.
+        X0 = cellfun(@(v) repmat(v,dpf.nUU,1),X,'UniformOutput',false);
+        X_next = X0;
+        for j = 1:r
+            X_next = dpf.state_update_fn(X_next,U_candidates,dpf.T_dyn);
+        end
+
+        infeasible = false(dpf.nUU,1);
+        for i = 1:nx
+            v = expand_array(X_next{i},[dpf.nUU 1],'state_update_fn');
+            assert(all(isfinite(v(:))), 'Nonfinite state transition.');
+            tol = 16*eps(max(1,max(abs([lb(i) ub(i)]))));
+            infeasible = infeasible | v<lb(i)-tol | v>ub(i)+tol;
+            X_next{i} = min(max(v,lb(i)),ub(i));
+        end
+        C = expand_array(dpf.stage_cost_fn(X0,U_candidates,k,dpf.T_ocp), ...
+            [dpf.nUU 1],'stage_cost_fn');
+        assert(all(isfinite(C(:))), 'Use finite stage costs in this solver.');
+        J_next = interpolate_value(dpf.states,dpf.nX, ...
+            dpf.J_history(:,k+1),X_next);
+        Q = C+J_next;
+        Q(infeasible) = Q(infeasible)+penalty;
+        [~,idx] = min(Q);
+        U = cellfun(@(v) v(idx),U_candidates,'UniformOutput',false);
     else
-        [s_sub{:}]  = ind2sub(dpf.nX, s_id); 
-    end
-    
-    for i = 1 : dpf.n_states
-        x_star_lores{i}(k+1) = dpf.states{i}(s_sub{i});        
-    end
-end
-
-% Upsampling from T_ocp to T_dyn
-n = length(u_star_lores{1});
-r = dpf.T_ocp/dpf.T_dyn;
-
-for i = 1 : dpf.n_inputs
-    padded_lores_u_star = [u_star_lores{i}; u_star_lores{i}(end)];
-    u_star{i}  = interp1((1:n+1)', padded_lores_u_star, (1:1/r:n+1)', ...
-                         'previous');
-
-    % Trim and pad the last data, ZOH-method
-    u_star{i} = u_star{i}(1:n*r);    
-end
-x_star = cell(1, dpf.n_states);
-for i = 1 : dpf.n_states
-    x_star{i} = zeros(length(u_star{1}),1);
-    x_star{i}(1) = x0(i);
-end
-
-for k = 1 : length(u_star{1})-1 % just ignore the last one
-    X = cell(1, dpf.n_states);
-    for i = 1 : dpf.n_states
-        X{i} = x_star{i}(k);
+        % Original lookup of the optimal input and its grid descendant.
+        U = cell(1,nu);
+        for i = 1:nu
+            U{i} = dpf.inputs{i}(dpf.U_star_matrix{i}(k,s_id));
+        end
+        s_id = double(dpf.descendant_matrix(k,s_id));
+        sub = flexible_ind2sub(dpf.nX,s_id);
+        for i = 1:nx
+            x_lores(i,k+1) = dpf.states{i}(sub{i});
+        end
     end
 
-    U = cell(1, dpf.n_inputs);
-    for i = 1 : dpf.n_inputs
-        U{i} = u_star{i}(k);
+    % Common ZOH physical simulation for both methods.
+    u_lores(:,k) = reshape(cell2mat(U),[],1);
+    C = dpf.stage_cost_fn(X,U,k,dpf.T_ocp);
+    assert(isnumeric(C) && isreal(C) && isscalar(C) && isfinite(C), ...
+        'Expected a finite scalar realized stage cost.');
+    stage_cost(k) = C;
+    for j = j0:j0+r-1
+        u(:,j) = u_lores(:,k);
+        X = dpf.state_update_fn(X,U,dpf.T_dyn);
+        xx = reshape(cell2mat(X),[],1);
+        assert(numel(xx)==nx && all(isfinite(xx)), 'Invalid simulated state.');
+        x(:,j+1) = xx;
     end
-
-    X = dpf.state_update_fn(X, U, dpf.T_dyn);     
-
-    % Apply the constraints and store the value
-    for i = 1 : dpf.n_states
-        X{i} = min(max(X{i}, dpf.lb(i)), dpf.ub(i)); 
-        x_star{i}(k+1) = X{i};
+    % No clipping: report the actual behavior and any bound violations.
+    if is_linear
+        x_lores(:,k+1) = x(:,j0+r);
     end
 end
+u(:,end) = u(:,end-1); % endpoint for plotting only (not another control decision)
 
-fprintf('Complete!\n')
-
-dpf.u_star_unsimulated = u_star_lores; % before the upsampleg, taken from the U_star_matrix
-dpf.u_star             = u_star;       % upsampled, used for the dynamic simulation
-
-dpf.x_star_unsimulated = x_star_lores; % coarse, unsimulated, taken from the descendant matrix
-dpf.x_star             = x_star;       % taken from the simulation results
-
+% Preserve the usual YADPF result fields.
+dpf.x_star = cell(1,nx);
+dpf.x_star_unsimulated = cell(1,nx);
+for i = 1:nx
+    dpf.x_star{i} = x(i,:).';
+    dpf.x_star_unsimulated{i} = x_lores(i,:).';
 end
-%------------- END OF CODE --------------
+% In linear mode x_star_unsimulated contains physical samples at T_ocp.
+% It is NOT a trajectory through the projected descendant matrix.
+dpf.u_star = cell(1,nu);
+dpf.u_star_unsimulated = cell(1,nu);
+for i = 1:nu
+    dpf.u_star{i} = u(i,:).';
+    dpf.u_star_unsimulated{i} = u_lores(i,:).';
+end
+dpf.t_star = (0:N*r)'*dpf.T_dyn;
+dpf.trace_stage_cost = stage_cost;
+dpf.trace_terminal_cost = dpf.terminal_cost_fn(X);
+assert(isscalar(dpf.trace_terminal_cost) && isfinite(dpf.trace_terminal_cost), ...
+    'Expected a finite scalar terminal cost.');
+dpf.trace_cost = sum(stage_cost)+dpf.trace_terminal_cost;
+dpf.trace_max_violation = max([0; ...
+    reshape(bsxfun(@minus,lb,x),[],1); ...
+    reshape(bsxfun(@minus,x,ub),[],1)]);
+if dpf.trace_max_violation>16*eps(max(1,max(abs([lb;ub]))))
+    warning('yadpf_trace:StateViolation', ...
+        'Unclipped physical trace exceeds bounds by %.6g.',dpf.trace_max_violation);
+end
+fprintf('Complete!\n');
+end
+
+% Same interpolation as used in backward recursion.
+% Singleton axes do not require interpolation.
+function V = interpolate_value(states,nX,J,X_next)
+active = find(nX>1);
+if isempty(active)
+    V = repmat(J(1),size(X_next{1}));
+elseif numel(active)==1
+    i = active(1);
+    V = interp1(states{i}(:),J(:),X_next{i},'linear');
+else
+    V = interpn(states{active},reshape(J,nX(active)),X_next{active},'linear');
+end
+V = reshape(V,size(X_next{1}));
+end
+
+function A = expand_array(A,sz,label)
+if isscalar(A)
+    A = repmat(A,sz);
+elseif isvector(A) && any(sz==1) && numel(A)==prod(sz)
+    A = reshape(A,sz);
+end
+assert(isnumeric(A) && isreal(A) && isequal(size(A),sz), ...
+    '%s returned an unexpected array size.',label);
+end
