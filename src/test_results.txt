@@ -1,0 +1,27 @@
+test_active_box (__main__.Tests.test_active_box) ... ok
+test_decomposition (__main__.Tests.test_decomposition) ... ok
+test_directed_output (__main__.Tests.test_directed_output) ... ok
+test_hill_nonconvex (__main__.Tests.test_hill_nonconvex) ... ok
+test_invalid_models (__main__.Tests.test_invalid_models) ... ok
+test_mat_cli_and_witness (__main__.Tests.test_mat_cli_and_witness) ... ok
+test_signed_multi_input_full_psd (__main__.Tests.test_signed_multi_input_full_psd) ... ok
+test_zero_state_cost (__main__.Tests.test_zero_state_cost) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 1.627s
+
+OK
+Active sampled box: 17/27 feasible sequences, infeasible replay rejected
+Non-default Hill projection, target, weights: 27 feasible sequences, both modes
+Signed affine drift + 2 inputs + non-diagonal Q/R/Qf: 216 exact feasible sequences, both modes
+pk2d box 3.338438934043 3.339700333749 0.001261399706 0.380 s
+pk2d reachable 3.338442239063 3.339700333749 0.001258094686 0.258 s
+box: lower 3.338438934043, upper 3.339700333749, gap <= 0.001261399706; 0.003 s
+reachable: lower 3.338442239063, upper 3.339700333749, gap <= 0.001258094686; 0.005 s
+Sampled hard-box feasibility and nominal gap only; no ODE/intersample/region or arbitrary callback proof.
+pk4d box 0.969186223961 1.099160010598 0.129973786637 0.567 s
+pk4d reachable 1.097275345544 1.099160010598 0.001884665054 0.629 s
+box: lower 0.969186223961, upper 1.099160010598, gap <= 0.129973786637; 0.189 s
+reachable: lower 1.097275345544, upper 1.099160010598, gap <= 0.001884665054; 0.234 s
+Sampled hard-box feasibility and nominal gap only; no ODE/intersample/region or arbitrary callback proof.
+Both previous nominal benchmark regressions and saved witness rechecks PASS.
